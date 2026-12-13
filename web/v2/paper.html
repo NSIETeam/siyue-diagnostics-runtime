@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>试卷诊断 · 思跃培优</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20fill%3D%22%23000%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.9%22%20stroke-linejoin%3D%22round%22%20d%3D%22M9.5%206.5h8l6%206v13h-14z%22%2F%3E%3C%2Fsvg%3E">
+<link rel="stylesheet" href="assets/wizard.css">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="assets/page-nav.css?v=43">
+<script defer src="assets/page-nav.js"></script>
+<link rel="stylesheet" href="assets/campus-layout.css">
+<script defer src="assets/campus-layout.js"></script>
+<link rel="stylesheet" href="v2/paper.css?v=20261212-auto-marking">
+<link rel="stylesheet" href="v2/assessment-import.css?v=20261212-v2">
+<link rel="stylesheet" href="assets/theme-orange.css">
+</head>
+<body class="campus-app edition-two">
+<header class="site-header">
+  <nav class="site-nav" aria-label="主导航">
+    <div class="page-controls">
+    <a id="page-back" href="v2/" aria-label="返回" title="返回">
+      <svg width="22" height="22" aria-hidden="true" focusable="false"><use href="assets/icons/navigation.svg#back"></use></svg>
+    </a>
+    <a id="page-home" href="v2/" aria-label="首页" title="首页">
+      <svg width="22" height="22" aria-hidden="true" focusable="false"><use href="assets/icons/navigation.svg#home"></use></svg>
+    </a>
+  </div>
+  </nav>
+</header>
+<script src="assets/global-nav.js"></script>
+<script src="assets/vendor/pdf.min.js"></script>
+
+<main class="shell">
+  <section class="paper-head">
+    <div>
+      <h1 class="paper-title">试卷诊断</h1>
+    </div>
+    <a class="btn" href="v2/">返回工作台</a>
+  </section>
+
+  <ol class="steps" id="steps">
+    <li data-step="1" class="is-on">1 选学生与卷子</li>
+    <li data-step="2">2 上传三份</li>
+    <li data-step="3">3 逐题核对</li>
+    <li data-step="4">4 出诊断</li>
+  </ol>
+
+  <section class="card" id="pane-compose">
+    <div class="card-body">
+      <div class="field-row">
+        <label class="field">
+          <span>学生</span>
+          <select id="student"></select>
+        </label>
+        <label class="field">
+          <span>学科</span>
+          <select id="subject">
+            <option value="math">数学</option>
+            <option value="chinese">语文</option>
+            <option value="english">英语</option>
+            <option value="physics">物理</option>
+            <option value="chemistry">化学</option>
+            <option value="biology">生物</option>
+            <option value="history">历史</option>
+            <option value="geography">地理</option>
+            <option value="science">科学</option>
+            <option value="morality">道德与法治</option>
+          </select>
+        </label>
+        <label class="field field-grow">
+          <span>卷子名称</span>
+          <input id="paper-title" type="text" maxlength="40" placeholder="如：11月月考 · 数学">
+        </label>
+        <label class="field">
+          <span>考试日期</span>
+          <input id="paper-date" type="date">
+        </label>
+      </div>
+      <p class="hint" id="student-hint">学生从「学生档案」里选，也可以先建一个。</p>
+
+      <div class="uploads">
+        <label class="drop" data-role="original">
+          <input type="file" accept="image/*,application/pdf" multiple>
+          <b>① 卷子原件</b>
+          <small>空白题面，PDF 或多页照片</small>
+          <span class="drop-count">未选择</span>
+        </label>
+        <label class="drop" data-role="student">
+          <input type="file" accept="image/*,application/pdf" multiple>
+          <b>② 学生作答</b>
+          <small>学生写完的那份</small>
+          <span class="drop-count">未选择</span>
+        </label>
+        <label class="drop" data-role="answer">
+          <input type="file" accept="image/*,application/pdf" multiple>
+          <b>③ 标准答案</b>
+          <small>参考答案 / 评分标准</small>
+          <span class="drop-count">未选择</span>
+        </label>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="go-review" type="button">开始核对</button>
+        <span class="status" id="status" role="status"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="review" id="pane-review" hidden>
+    <div class="viewer">
+      <div class="viewer-tabs" role="tablist">
+        <button type="button" data-view="original" class="is-on" role="tab">原卷</button>
+        <button type="button" data-view="student" role="tab">学生作答</button>
+        <button type="button" data-view="answer" role="tab">标准答案</button>
+        <span class="pager">
+          <button type="button" id="page-prev" aria-label="上一页">‹</button>
+          <b id="page-label">1 / 1</b>
+          <button type="button" id="page-next" aria-label="下一页">›</button>
+        </span>
+      </div>
+      <div class="viewer-stage"><img id="page-image" alt="当前页"></div>
+    </div>
+
+    <div class="judge">
+      <div class="judge-head">
+        <h2>逐题核对</h2>
+        <button class="btn btn-ghost" id="auto-judge" type="button">自动判题</button>
+      </div>
+      <p class="hint" id="judge-hint" role="status" aria-live="polite">自动判题会对照原卷、学生作答和标准答案。也可以按题号手工录入。</p>
+      <div class="judge-list" id="judge-list"></div>
+      <div class="judge-add">
+        <input id="add-no" type="text" maxlength="12" placeholder="题号，如 12 或 三.2">
+        <button class="btn btn-ghost" id="add-item" type="button">加一题</button>
+        <button class="btn btn-ghost" id="all-right" type="button">按题号批量标对</button>
+      </div>
+      <div class="judge-defaults">
+        <span>新加的题默认</span>
+        <select id="def-type" aria-label="默认题型">
+          <option value="选择">选择</option>
+          <option value="填空">填空</option>
+          <option value="解答">解答</option>
+        </select>
+        <label>满分 <input id="def-full" type="number" min="0" step="0.5" value="3"></label>
+        <button class="btn btn-ghost" id="apply-all" type="button">满分应用到全部</button>
+      </div>
+      <label class="field">
+        <span>本次总评（可选）</span>
+        <textarea id="paper-note" rows="3" maxlength="400" placeholder="如：计算错误集中在分式运算，审题较弱。"></textarea>
+      </label>
+      <div class="actions">
+        <button class="btn btn-primary" id="save" type="button">保存并出诊断</button>
+        <span class="status" id="save-status" role="status"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="pane-report" hidden>
+    <div class="card-body" id="report-body"></div>
+    <div id="assessment-import" hidden></div>
+    <div class="share-box" id="share-box">
+      <div class="share-row">
+        <button class="btn" id="share-create" type="button">生成分享链接</button>
+        <button class="btn btn-ghost" id="share-revoke" type="button" hidden>撤销分享</button>
+        <span class="status" id="share-status"></span>
+      </div>
+      <div class="share-link" id="share-link" hidden>
+        <input id="share-url" type="text" readonly>
+        <button class="btn btn-ghost" id="share-copy" type="button">复制</button>
+      </div>
+      <p class="hint">分享链接免登录、只读，对方只能看这一份报告；撤销后立即失效。</p>
+    </div>
+  </section>
+
+  <section class="history">
+    <div id="history-list" class="history-list"></div>
+  </section>
+</main>
+
+<script src="assets/vendor/katex.min.js"></script>
+<script src="v2/paper.js?v=20261212-v1"></script>
+</body>
+</html>

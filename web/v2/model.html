@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模型配置 · 学情诊断</title>
+<meta name="description" content="查看学情诊断使用的模型和连接状态。">
+<meta name="theme-color" content="#FFFDFA">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20fill%3D%22%23F97316%22%2F%3E%3C%2Fsvg%3E">
+<style>
+:root{--ink:#2A1B0E;--ink2:#6B5747;--line:#E7DCCF;--paper:#FFFDFA;--hot:#E2570B;--warm:#F97316}
+*{box-sizing:border-box}
+body{margin:0;background:#FBF7F2;color:var(--ink);
+ font:16px/1.6 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+.cfg{max-width:680px;margin:0 auto;padding:30px 20px 72px}
+.eyebrow{margin:0 0 6px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--hot);font-weight:700}
+h1{margin:0 0 8px;font-size:28px;letter-spacing:-.01em}
+.sub{margin:0 0 22px;color:var(--ink2);font-size:14.5px;max-width:44em}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px}
+.field{margin:0 0 16px}
+.field:last-of-type{margin-bottom:0}
+label{display:block;font-size:13.5px;font-weight:650;margin:0 0 6px}
+label em{font-style:normal;color:var(--ink2);font-weight:500}
+input{width:100%;font:inherit;font-size:15px;color:var(--ink);background:#fff;
+ border:1px solid var(--line);border-radius:9px;padding:9px 12px}
+input:focus{outline:2px solid #F6C9A8;outline-offset:1px;border-color:var(--warm)}
+input::placeholder{color:#A79888}
+#shared-summary{margin:0}
+#shared-summary dt{font-size:13.5px;font-weight:650}
+#shared-summary dd{margin:2px 0 12px;overflow-wrap:anywhere}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tip{margin:7px 0 0;font-size:12.5px;color:var(--ink2)}
+.tip b{color:var(--hot);font-weight:650}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px}
+button{font:inherit;font-size:15px;font-weight:650;border-radius:10px;padding:10px 20px;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink)}
+button:hover{background:#F7EFE7}
+button.primary{background:var(--hot);border-color:var(--hot);color:#fff}
+button.primary:hover{background:#C94A07}
+button:disabled{opacity:.55;cursor:default}
+#status{margin:16px 0 0;font-size:14px;min-height:1.6em;color:var(--ink2)}
+#status.ok{color:#1E7A46}
+#status.bad{color:#B3261E}
+.meta{margin:18px 0 0;padding-top:14px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--ink2)}
+.back{display:inline-block;margin-top:18px;font-size:14px;color:var(--hot);text-decoration:none}
+.back:hover{text-decoration:underline}
+@media (max-width:520px){.row{grid-template-columns:1fr}}
+@media print{.acts,.back{display:none}}
+</style>
+<link rel="stylesheet" href="assets/page-nav.css?v=43">
+<script defer src="assets/page-nav.js"></script>
+<link rel="stylesheet" href="assets/campus-layout.css">
+<script defer src="assets/campus-layout.js"></script>
+<link rel="stylesheet" href="assets/theme-orange.css">
+</head>
+<body class="campus-app edition-two" data-model-config>
+
+<header class="site-header">
+  <nav class="site-nav" aria-label="主导航">
+    <div class="page-controls">
+      <a id="page-back" href="v2/" aria-label="返回" title="返回">
+        <svg width="22" height="22" aria-hidden="true" focusable="false"><use href="assets/icons/navigation.svg#back"></use></svg>
+      </a>
+      <a id="page-home" href="v2/" aria-label="首页" title="首页">
+        <svg width="22" height="22" aria-hidden="true" focusable="false"><use href="assets/icons/navigation.svg#home"></use></svg>
+      </a>
+    </div>
+  </nav>
+</header>
+<script src="assets/global-nav.js"></script>
+
+<main class="sample-shell">
+<div class="cfg">
+  <p class="eyebrow">学情诊断 · 系统设置</p>
+  <h1>模型配置</h1>
+  <p class="sub" id="config-description"></p>
+
+  <form class="card" id="cfg-form" autocomplete="off">
+    <dl id="shared-summary" hidden>
+      <dt>模型</dt><dd id="shared-model"></dd>
+      <dt>接口</dt><dd id="shared-endpoint"></dd>
+      <dt>状态</dt><dd id="shared-state"></dd>
+    </dl>
+    <div id="local-fields" hidden>
+    <div class="field">
+      <label for="baseUrl">接口地址</label>
+      <input id="baseUrl" name="baseUrl" type="url" inputmode="url" placeholder="https://api.deepseek.com/v1" required>
+      <p class="tip">只接受 <b>https</b>，填到版本号为止；程序会自动补 <code>/chat/completions</code>。</p>
+    </div>
+
+    <div class="field">
+      <label for="model">模型名</label>
+      <input id="model" name="model" type="text" placeholder="deepseek-chat" required>
+    </div>
+
+    <div class="field">
+      <label for="apiKey">API 密钥 <em id="key-state">（未保存）</em></label>
+      <input id="apiKey" name="apiKey" type="password" placeholder="粘贴密钥；已保存时留空表示不修改">
+      <p class="tip">留空保存只更新其它字段，不会清掉已存的密钥。</p>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label for="temperature">温度</label>
+        <input id="temperature" name="temperature" type="number" min="0" max="2" step="0.1" value="0.3">
+      </div>
+      <div class="field">
+        <label for="maxTokens">最大输出</label>
+        <input id="maxTokens" name="maxTokens" type="number" min="1" max="32000" step="1" value="1200">
+      </div>
+      <div class="field">
+        <label for="timeout">超时（秒）</label>
+        <input id="timeout" name="timeout" type="number" min="5" max="120" step="1" value="30">
+      </div>
+    </div>
+
+    </div>
+    <div class="acts">
+      <button class="primary" id="save" type="submit" hidden>保存配置</button>
+      <button id="test" type="button" hidden>测试连接</button>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <p class="meta" id="meta"></p>
+  </form>
+
+  <a class="back" href="v2/">← 返回学情诊断</a>
+</div>
+</main>
+<script src="v2/model.js?v=20261212-shared-mimo"></script>
+</body>
+</html>

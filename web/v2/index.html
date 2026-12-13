@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新版学情诊断 · 思跃培优</title>
+<meta name="description" content="选学科、学期和教材版本，挑出这次要考的知识点，答完自动生成诊断报告：找到薄弱根因，给出按学习顺序排好的补学路径。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20fill%3D%22%23000%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.9%22%20stroke-linejoin%3D%22round%22%20d%3D%22M9.5%206.5h8l6%206v13h-14z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%20d%3D%22M17.5%206.5v6h6%22%2F%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M11.5%2019h4.5v1.2h-4.5zM11.5%2022h7v1.2h-7z%22%2F%3E%3C%2Fsvg%3E">
+
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/wizard.css">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="assets/page-nav.css?v=43">
+<script defer src="assets/page-nav.js"></script>
+<link rel="stylesheet" href="assets/report-insights.css">
+<link rel="stylesheet" href="assets/exam-evidence.css">
+<link rel="stylesheet" href="assets/report-knowledge.css">
+<link rel="stylesheet" href="assets/report-dimensions.css">
+<link rel="stylesheet" href="assets/report-practice.css">
+<link rel="stylesheet" href="assets/report-school-exams.css">
+<link rel="stylesheet" href="v2/layout.css">
+<link rel="stylesheet" href="v2/bank.css">
+<link rel="stylesheet" href="assets/campus-layout.css">
+<script defer src="assets/campus-layout.js"></script>
+<link rel="stylesheet" href="v2/report-layout.css">
+<link rel="stylesheet" href="v2/clinic-wizard.css">
+<link rel="stylesheet" href="assets/theme-orange.css">
+<style>
+/* 示例卡片里的三件套入口：同一份数据三种版式，谁看哪份一眼看清。
+   整块横跨卡片两栏，避免挤在左栏变成三段小字。 */
+.clinic-case .case-reports{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;padding:0 24px 20px;margin-top:-4px;border-top:1px solid var(--campus-line,#ece3dd);padding-top:16px}
+.clinic-case .case-report{display:flex;flex-direction:column;gap:3px;padding:12px 14px;
+  border:1px solid var(--campus-line,#ece3dd);border-radius:8px;background:#fff;text-decoration:none;color:var(--campus-ink,#342419)}
+.clinic-case .case-report:hover{border-color:#f0c4a2;background:#fffaf6}
+.clinic-case .case-report b{font-size:14.5px;font-weight:700;color:#B8430A}
+.clinic-case .case-report em{font-style:normal;font-size:12px;color:var(--campus-muted,#716155)}
+.clinic-case .case-report span{font-size:12.5px;line-height:1.5;color:var(--campus-muted,#716155)}
+.clinic-case .case-note{grid-column:1/-1;margin:6px 0 0;font-size:12.5px;color:var(--campus-muted,#716155)}
+@media (max-width:760px){
+  .clinic-case .case-reports{grid-template-columns:1fr;padding:14px 16px 16px}
+}
+</style>
+</head>
+<body class="campus-app edition-two">
+<header class="site-header">
+  <nav class="site-nav" aria-label="主导航">
+    <div class="page-controls">
+    <a id="page-back" href="./" aria-label="返回" title="返回">
+      <svg width="22" height="22" aria-hidden="true" focusable="false"><use href="assets/icons/navigation.svg#back"></use></svg>
+    </a>
+    <a id="page-home" href="v2/" aria-label="首页" title="首页">
+      <svg width="22" height="22" aria-hidden="true" focusable="false"><use href="assets/icons/navigation.svg#home"></use></svg>
+    </a>
+  </div>
+  </nav>
+</header>
+<script src="assets/global-nav.js"></script>
+<script src="assets/question-search.js"></script>
+<script src="assets/search-actions.js"></script>
+<script src="assets/vendor/katex.min.js"></script>
+<script src="assets/question-math.js"></script>
+<script src="assets/question-preview.js"></script>
+<script src="explore/search.js"></script>
+<script src="v2/bank.js"></script>
+
+<main class="shell">
+  <section class="intro clinic-intro page-header" aria-labelledby="intro-title">
+    <h1 class="page-title" id="intro-title">学情诊断</h1>
+    <a class="btn btn-primary clinic-history" href="children/history.html">查看诊断记录</a>
+  </section>
+
+  <section id="view" aria-live="polite">
+    <div class="boot"><div class="spinner"></div><p>正在加载知识点…</p></div>
+  </section>
+  <section class="card clinic-case" aria-labelledby="case-title">
+    <div class="card-body case-copy">
+      <p class="case-meta">示例报告 <span>七年级 · 数学 · 一元一次方程</span></p>
+      <h2 id="case-title" class="card-title">一元一次方程：去分母与列式</h2>
+      <p>基础运算与图形读图已经稳；失分集中在去分母时的常数项、应用题的第二问，以及压轴题的分情况讨论。</p>
+    </div>
+    <div class="case-graph" role="group" aria-label="一元一次方程的先修和后续知识">
+      <div><small>先修知识</small><a href="explore/#cnm_040">等式的性质</a></div>
+      <div class="case-focus"><small>本次复核</small><a href="explore/#cnm_044">含分母的一元一次方程</a></div>
+      <div><small>后续应用</small><a href="explore/#cnm_045">列一元一次方程解应用题</a></div>
+    </div>
+    <div class="case-reports" aria-label="示例报告三件套">
+      <a class="case-report" href="v2/sample.html?role=parent">
+        <b>家长版</b><em>2 页 · 给家长</em><span>水平、丢分、班型 · 整份打印</span>
+      </a>
+      <a class="case-report" href="v2/sample.html?role=student">
+        <b>学生版</b><em>约 9 页 · 给学生</em><span>错题重做＋同类题 · 解析留到下次课</span>
+      </a>
+      <a class="case-report" href="v2/sample.html?role=teacher">
+        <b>老师版</b><em>3 页 · 老师自用</em><span>逐题全量数据＋层次判断 · 整份打印</span>
+      </a>
+      <p class="case-note">同一份卷子按使用人拆成三份，别混发；学生版的解析留到下次课再给。</p>
+    </div>
+  </section>
+  <p style="margin:20px 0 4px;text-align:center;font-size:13px;color:#6B5747"><a href="v2/model.html" style="color:inherit;text-decoration:underline;text-underline-offset:3px">模型配置</a></p>
+</main>
+
+
+<div class="overlay" id="overlay" role="status" hidden>
+  <div class="overlay-card">
+    <div class="spinner"></div>
+    <p id="overlay-text">加载中…</p>
+  </div>
+</div>
+
+<script src="diagnose/engine.js"></script>
+<script src="assets/wrongbook.js"></script>
+<script src="assets/wizard-session.js"></script>
+<script src="assets/children.js"></script>
+<script src="assets/report-knowledge.js"></script>
+<script src="assets/report-dimensions.js"></script>
+<script src="assets/exam-evidence.js"></script>
+<script src="assets/report-exams.js"></script>
+<script src="assets/report-school-exams.js"></script>
+<script src="assets/report-practice.js"></script>
+<script src="assets/report-insights.js"></script>
+<script src="v2/exam-lookup.js"></script>
+<script src="v2/workspace.js"></script>
+<script src="assets/wizard.js"></script>
+<script src="assets/edge-scroll.js"></script>
+
+</body>
+</html>

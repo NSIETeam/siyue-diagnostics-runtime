@@ -1,0 +1,145 @@
+/* Track sizes come from the available space; longer labels grow the whole row. */
+@media screen {
+  .campus-app .clinic-intro {
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+    min-height:0; margin:0 0 22px; padding:0; border:0; box-shadow:none; border-radius:0; background:transparent; color:var(--campus-ink);
+  }
+  .clinic-intro h1 {font-size:clamp(26px,2.5vw,34px);line-height:1.25;letter-spacing:-.04em}
+  .clinic-intro p {margin:7px 0 0;color:var(--campus-muted);font-size:15px;line-height:1.55}
+  .campus-app .sample-link {flex:none;box-sizing:border-box;min-height:var(--campus-control);padding:0 14px;border:1px solid #e7cdbb;background:white;color:var(--campus-blue);border-radius:6px}
+  .campus-app .sample-link:hover {border-color:var(--campus-blue);background:var(--campus-blue-light)}
+  .campus-app #view:not(:has(.report-head,.quiz-wrap)) {
+    min-width:0;background:white;padding:clamp(16px,2vw,28px);border:1px solid var(--campus-line);border-radius:10px
+  }
+  .campus-app #view>.step-head {margin:0 0 18px;min-width:0}
+  .campus-app #view:has(>.grid)>.step-head {align-items:center;flex-wrap:wrap;gap:12px}
+  .campus-app #view .step-head h1 {color:var(--campus-ink);font-size:clamp(20px,1.7vw,26px);line-height:1.4}
+  .campus-app .home-tools {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;gap:8px}
+  .campus-app .home-tools>:is(select,button,a),
+  .campus-app .stage-select, .campus-app .toolbar :is(button,input), .campus-app .btn {
+    box-sizing:border-box; margin:0; min-width:0; height:auto; min-height:var(--campus-control);
+    border:1px solid #dfd3ca; border-radius:6px; background-color:white;
+    color:var(--campus-ink); font:550 14px/1.4 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  .campus-app .home-tools>:is(a,button) {display:inline-flex;justify-content:center;align-items:center;padding:6px 12px}
+  .campus-app .home-tools .subject-icon {width:16px;height:16px;padding:0}
+  .campus-app .home-tools>.stage-select {padding:7px 27px 7px 12px}
+  .campus-app .home-tools>a:hover,.campus-app .home-tools>button:hover,.campus-app .btn:not(:disabled):hover {color:var(--campus-blue);background:#fdfaf8;border-color:var(--campus-blue);box-shadow:none;transform:none}
+  .campus-app .grid,.campus-app .vol-grid,.campus-app .ed-list {display:grid;grid-auto-rows:1fr;align-items:stretch;gap:12px}
+  .campus-app .grid {grid-template-columns:repeat(5,minmax(0,1fr))}
+  .campus-app .grid .pick {
+    display:grid;grid-template-rows:36px auto 1fr;gap:4px;min-width:0;min-height:132px;
+    align-items:start;justify-items:start;align-content:start;padding:16px;
+    border:1px solid var(--campus-line);border-radius:var(--campus-radius);color:var(--campus-ink);box-shadow:none;
+  }
+  .campus-app .pick .subject-icon {width:34px;height:34px;border-radius:0;background:none;color:#c15d15}
+  .campus-app .pick strong {margin:2px 0 0;font-size:18px;line-height:1.4}
+  .campus-app .pick small,.campus-app .pick:hover small {margin:0;font-size:13px;line-height:1.5;color:var(--campus-muted)}
+  .campus-app .grid .pick:hover,.campus-app .grid .pick:focus-visible,
+  .campus-app .vol:hover,.campus-app .ed:hover {border-color:#e8b48f;background:#fdfaf7;box-shadow:none;transform:none}
+  .campus-app .grid .pick:focus-visible {outline:2px solid var(--campus-blue);outline-offset:2px}
+  .campus-app .vol-grid {grid-template-columns:repeat(auto-fill,minmax(min(138px,100%),1fr))}
+  .campus-app .vol,.campus-app .ed {border-radius:var(--campus-radius);border:1px solid var(--campus-line);color:var(--campus-ink);min-width:0;box-shadow:none}
+  .campus-app .vol {min-height:88px;justify-content:center}
+  .campus-app .vol small,.campus-app .vol em,.campus-app .subhead span,.campus-app .ed-body small {color:var(--campus-muted)}
+  .campus-app .subhead {border-color:var(--campus-line);margin-top:22px}
+  .campus-app .ed-list {grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr))}
+  .campus-app .ed.on {background:var(--campus-blue-light);color:#9b4a11;border:1px solid var(--campus-blue);padding:14px 16px}
+  .campus-app .ed.on small {color:#7f5b42}
+  .campus-app .ed-mark {border:1px solid #c7b8ad;border-radius:50%}
+  .campus-app .ed.on .ed-mark {background:var(--campus-blue);border-color:var(--campus-blue)}
+  .campus-app .ed-mark::after {border-radius:50%}
+  .campus-app .toolbar {top:var(--campus-header);border-color:var(--campus-line);border-radius:6px;background:white}
+  .campus-app .toolbar .search {font-weight:400}
+  .campus-app .quota,.campus-app .kp-group,.campus-app .q-card {border:1px solid var(--campus-line);border-radius:var(--campus-radius);background:white}
+  .campus-app .quota-opts {display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid #dfd3ca;border-radius:6px;overflow:hidden}
+  .campus-app .qopt {min-height:var(--campus-control);border-radius:0;border-color:#dfd3ca}
+  .campus-app .qopt.on,.campus-app .btn.btn-primary {color:white;background:var(--campus-blue);border-color:var(--campus-blue)}
+  .campus-app .btn.btn-primary:hover:not(:disabled) {color:white;background:#b55510}
+  .campus-app .btn:disabled {color:#958478;background:#f4f0ed;border-color:#eae5e1}
+  .campus-app .kp-head {background:#fcf9f7;border-color:var(--campus-line)}
+  .campus-app .kp-head h3 {white-space:normal;overflow:visible}
+  .campus-app .kp-head button {color:var(--campus-blue);text-decoration:none}
+  .campus-app .kp-group .kp {border-color:#f2ede9;min-width:0}
+  .campus-app .kp input {border-color:#cdbfb5;border-radius:3px}
+  .campus-app .kp input:checked {background:var(--campus-blue);border-color:var(--campus-blue)}
+  .campus-app .kp:hover {background:#fdfaf7;box-shadow:none}
+  .campus-app .kp-desc,.campus-app .quota-hint,.campus-app .toolbar-meta {color:var(--campus-muted)}
+  .campus-app .actionbar {padding-inline:var(--campus-gutter);border-top:1px solid var(--campus-line);background:white}
+  .campus-app .actionbar-inner {max-width:calc(1350px - var(--campus-gutter) * 2);margin:auto}
+  .campus-app .actionbar-actions {display:grid;grid-auto-flow:column;grid-auto-columns:1fr;align-items:stretch}
+  .campus-app .actionbar-actions .btn {white-space:nowrap}
+  .campus-app .last-card {border:1px solid #f4dccb;background:#fdf9f6;color:#914610}
+  .campus-app .last-card :is(.txt,.btn) {color:#914610}
+  .campus-app .quiz-wrap {max-width:820px}
+  .campus-app .choices {grid-auto-rows:1fr}
+  .campus-app .choice {min-width:0;border-color:#e5d6cc;border-radius:7px}
+  .campus-app .bank-shell,.campus-app .bank-dialog {background:#fbf8f6;color:var(--campus-ink)}
+  .campus-app .bank-query {grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,2fr) auto}
+  .campus-app .bank-query :is(input,select,button) {box-sizing:border-box;width:100%;min-width:0;height:var(--campus-control);border-color:#dfd3ca;border-radius:6px}
+  .campus-app .bank-query>button,.campus-app .bank-page button:not(:disabled) {background:var(--campus-blue);color:white}
+  .campus-app .bank-status {color:#6b513e;background:#faf3ee}
+  .campus-app .bank-item {border-color:var(--campus-line)}
+  .campus-app .bank-group h3,.campus-app .bank-item[open]>summary strong {color:var(--campus-ink)}
+}
+@media screen and (max-width:1200px) and (min-width:961px) {.campus-app .grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media screen and (max-width:800px) {.campus-app .grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media screen and (max-width:620px) {
+  .campus-app .clinic-intro {align-items:flex-start;margin-bottom:16px}
+  .clinic-intro p {font-size:14px}
+  .campus-app .sample-link {padding-inline:10px;font-size:13px}
+  .campus-app .grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .campus-app .grid .pick {min-height:106px;padding:11px;grid-template-rows:30px auto 1fr;gap:3px}
+  .campus-app .pick .subject-icon {width:28px;height:28px}
+  .campus-app .pick strong {font-size:16px}
+  .campus-app .pick small {font-size:12px}
+  .campus-app #view:has(>.grid)>.step-head {display:grid;grid-template-columns:minmax(0,1fr)}
+  .campus-app .home-tools {width:100%;gap:5px}
+  .campus-app .home-tools>:is(a,button,select) {font-size:13px;padding-inline:5px}
+  .campus-app .bank-query {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.clinic-case {display:none}
+@media screen {
+  .campus-app .clinic-intro.page-header {margin-top:0;flex-direction:row;align-items:center}
+  .clinic-intro .clinic-history {align-self:center;flex:none;text-decoration:none}
+  /* The full-size record entry is in the page header on wide screens. */
+  @media(min-width:961px) {
+    .campus-app .home-tools .history-link {display:none}
+    .campus-app .home-tools {grid-template-columns:repeat(3,minmax(100px,1fr))}
+  }
+  @media(max-width:420px) {
+    .campus-app .home-tools {grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  .campus-app .shell:has(#view>.grid) .clinic-case {
+    display:grid;grid-template-columns:minmax(200px,1fr) minmax(300px,1.25fr);align-items:stretch;
+    border:1px solid var(--campus-line);border-radius:var(--campus-radius);
+    margin:16px 0 0;overflow:hidden;color:var(--campus-ink);background:white
+  }
+  .clinic-case .case-copy {padding:22px 24px}
+  .clinic-case .case-meta {display:flex;align-items:center;gap:10px;margin:0 0 8px;font-weight:650;font-size:13px;color:var(--campus-blue)}
+  .case-meta span {color:var(--campus-muted);font-weight:450}
+  .clinic-case .card-title {margin:0 0 6px;font-size:20px;line-height:1.45;font-weight:650}
+  .case-copy>p:not(.case-meta) {font-size:14px;color:var(--campus-muted)}
+  .clinic-case .case-report-link {display:inline-flex;align-items:center;min-height:40px;color:var(--campus-blue);border:0;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+  .clinic-case .case-report-link:hover {background:transparent;color:#924610}
+  .case-graph {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:20px;padding:18px clamp(14px,1.9vw,32px);background-color:#fbf5f1;background-image:radial-gradient(#d1bbac80 .8px,transparent .9px);background-size:13px 13px}
+  .case-graph>div {display:grid;position:relative;text-align:center;gap:8px;min-width:0}
+  .case-graph>div+div::before {content:"";position:absolute;width:20px;right:100%;bottom:22px;border-top:1px solid #b79c88}
+  .case-graph>div+div::after {content:"";position:absolute;right:calc(100% + 2px);bottom:20px;width:5px;height:5px;border-top:1px solid #9a7a64;border-right:1px solid #9a7a64;transform:rotate(45deg)}
+  .case-graph small {font-size:12px;color:#7f624d}
+  .case-graph a {display:grid;place-items:center;min-height:44px;border:1px solid #d7c0b0;border-radius:5px;padding:6px;background:white;color:#644025;font-size:14px;font-weight:600;line-height:1.35;text-decoration:none}
+  .case-graph .case-focus a,.case-graph a:hover {background:var(--campus-blue);border-color:var(--campus-blue);color:white}
+  .campus-app .pick[data-subject=chinese] .subject-icon,.campus-app .pick[data-subject=history] .subject-icon {color:#8a5139}
+  .campus-app .pick[data-subject=biology] .subject-icon,.campus-app .pick[data-subject=science] .subject-icon {color:#6a452a}
+  .campus-app .pick[data-subject=chemistry] .subject-icon,.campus-app .pick[data-subject=morality] .subject-icon {color:#8b6e59}
+}
+@media screen and (max-width:760px) {
+  .campus-app .shell:has(#view>.grid) .clinic-case {grid-template-columns:1fr}
+  .clinic-case .case-copy {padding:16px}
+  .case-graph {padding:16px;gap:12px}
+  .case-graph>div+div::before {width:12px}
+}
+@media screen and (max-width:620px) {
+  .clinic-intro .clinic-history {display:none}
+}
+@media print {.clinic-case {display:none!important}}

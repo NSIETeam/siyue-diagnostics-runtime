@@ -1,0 +1,14 @@
+{
+  "name": "思跃学情诊断",
+  "short_name": "学情诊断",
+  "start_url": "/diagnostics/v2/",
+  "scope": "/diagnostics/",
+  "display": "standalone",
+  "background_color": "#fffdfa",
+  "theme_color": "#f97316",
+  "icons": [
+    {"src": "/diagnostics/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/diagnostics/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "/diagnostics/assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

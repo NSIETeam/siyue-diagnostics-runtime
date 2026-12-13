@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>错题本 · 学情诊断 · 知识图谱</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20fill%3D%22%23000%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.9%22%20stroke-linejoin%3D%22round%22%20d%3D%22M9.5%206.5h8l6%206v13h-14z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%20d%3D%22M17.5%206.5v6h6%22%2F%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M11.5%2019h4.5v1.2h-4.5zM11.5%2022h7v1.2h-7z%22%2F%3E%3C%2Fsvg%3E">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="知识图谱">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/pwa.css">
+<link rel="stylesheet" href="wrongbook.css">
+<link rel="stylesheet" href="../assets/page-nav.css?v=43">
+<script defer src="../assets/page-nav.js"></script>
+<link rel="stylesheet" href="../assets/campus-layout.css">
+<script defer src="../assets/campus-layout.js"></script>
+<link rel="stylesheet" href="../assets/theme-orange.css">
+</head>
+<body class="campus-app page-wrong">
+<header class="site-header">
+  <nav class="site-nav" aria-label="主导航">
+    <div class="page-controls">
+      <a id="page-back" href="../" aria-label="返回" title="返回">
+        <svg width="22" height="22" aria-hidden="true" focusable="false"><use href="../assets/icons/navigation.svg#back"></use></svg>
+      </a>
+      <a id="page-home" href="../" aria-label="首页" title="首页">
+        <svg width="22" height="22" aria-hidden="true" focusable="false"><use href="../assets/icons/navigation.svg#home"></use></svg>
+      </a>
+    </div>
+  </nav>
+</header>
+<script src="../assets/global-nav.js"></script>
+<script src="../assets/question-search.js"></script>
+<script src="../assets/search-actions.js"></script>
+<script src="../assets/vendor/katex.min.js"></script>
+<script src="../assets/question-math.js"></script>
+<script src="../assets/question-preview.js"></script>
+<script src="../explore/search.js"></script>
+<main class="wrong subpage" id="root">
+  <h1 class="subpage-head no-print">错题本</h1>
+  <p class="muted no-print">按学生和学科回看错题，也可以打印练习页。错题只保存在当前浏览器。</p>
+  <div class="kid-picker no-print" id="picker"></div>
+  <div class="no-print" id="wrong-exchange"></div>
+  <div id="content" aria-live="polite"><p class="muted">加载中……</p></div>
+</main>
+<footer class="site-footer">
+  <p><a href="https://github.com/NSIETeam/siyue-diagnostics/issues/new/choose">提交 Issue</a></p>
+</footer>
+<script src="../assets/children.js"></script>
+<script src="../assets/wrongbook.js"></script>
+<script src="exchange.js"></script>
+<script src="wrongbook.js"></script>
+<script src="../assets/stats-config.js"></script>
+<script src="../assets/stats.js"></script>
+<script src="../assets/pwa.js"></script>
+</body>
+</html>

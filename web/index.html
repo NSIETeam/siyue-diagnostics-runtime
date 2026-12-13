@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>学情诊断 · 中小学知识图谱</title>
+<meta name="description" content="选学科、学期和教材版本，挑出这次要考的知识点，答完自动生成诊断报告：找到薄弱根因，给出按学习顺序排好的补学路径。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20fill%3D%22%23000%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.9%22%20stroke-linejoin%3D%22round%22%20d%3D%22M9.5%206.5h8l6%206v13h-14z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%20d%3D%22M17.5%206.5v6h6%22%2F%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M11.5%2019h4.5v1.2h-4.5zM11.5%2022h7v1.2h-7z%22%2F%3E%3C%2Fsvg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/wizard.css">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="assets/page-nav.css?v=43">
+<script defer src="assets/page-nav.js"></script>
+<link rel="stylesheet" href="assets/report-insights.css">
+<link rel="stylesheet" href="assets/exam-evidence.css">
+<link rel="stylesheet" href="assets/report-knowledge.css">
+<link rel="stylesheet" href="assets/report-dimensions.css">
+<link rel="stylesheet" href="assets/report-practice.css">
+<link rel="stylesheet" href="assets/report-school-exams.css">
+<link rel="stylesheet" href="assets/theme-orange.css">
+</head>
+<body>
+<header class="site-header">
+  <nav class="site-nav" aria-label="主导航">
+    <div class="page-controls">
+    <a id="page-back" href="./" aria-label="返回" title="返回">
+      <svg width="22" height="22" aria-hidden="true" focusable="false"><use href="assets/icons/navigation.svg#back"></use></svg>
+    </a>
+    <a id="page-home" href="./" aria-label="首页" title="首页">
+      <svg width="22" height="22" aria-hidden="true" focusable="false"><use href="assets/icons/navigation.svg#home"></use></svg>
+    </a>
+  </div>
+  </nav>
+</header>
+<script src="assets/global-nav.js"></script>
+<script src="assets/question-search.js"></script>
+<script src="assets/search-actions.js"></script>
+<script src="assets/vendor/katex.min.js"></script>
+<script src="assets/question-math.js"></script>
+<script src="assets/question-preview.js"></script>
+<script src="explore/search.js"></script>
+
+<main class="shell">
+  <section id="view" aria-live="polite">
+    <div class="boot"><div class="spinner"></div><p>正在加载知识点…</p></div>
+  </section>
+</main>
+
+
+<div class="overlay" id="overlay" role="status" hidden>
+  <div class="overlay-card">
+    <div class="spinner"></div>
+    <p id="overlay-text">加载中…</p>
+  </div>
+</div>
+
+<script src="diagnose/engine.js"></script>
+<script src="assets/wrongbook.js"></script>
+<script src="assets/wizard-session.js"></script>
+<script src="assets/children.js"></script>
+<script src="assets/report-knowledge.js"></script>
+<script src="assets/report-dimensions.js"></script>
+<script src="assets/exam-evidence.js"></script>
+<script src="assets/report-exams.js"></script>
+<script src="assets/report-school-exams.js"></script>
+<script src="assets/report-practice.js"></script>
+<script src="assets/report-insights.js"></script>
+<script src="assets/wizard.js"></script>
+<script src="assets/edge-scroll.js"></script>
+<script src="assets/pwa.js" data-offline-only></script>
+</body>
+</html>

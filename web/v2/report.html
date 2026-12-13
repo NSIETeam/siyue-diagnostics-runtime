@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>学业诊断报告 · 思跃培优</title>
+<meta name="theme-color" content="#FFFDFA">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20fill%3D%22%23F97316%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.9%22%20stroke-linejoin%3D%22round%22%20d%3D%22M9.5%206.5h8l6%206v13h-14z%22%2F%3E%3C%2Fsvg%3E">
+<link rel="stylesheet" href="v2/report.css">
+<link rel="stylesheet" href="v2/report-extra.css">
+<link rel="stylesheet" href="v2/report-roles.css">
+<link rel="stylesheet" href="assets/page-nav.css?v=43">
+<script defer src="assets/page-nav.js"></script>
+<link rel="stylesheet" href="assets/campus-layout.css">
+<script defer src="assets/campus-layout.js"></script>
+<link rel="stylesheet" href="assets/theme-orange.css">
+<style>
+/* 平台外壳里的报告工具栏：让到顶栏下方，别盖住平台导航 */
+body.campus-app .rp-toolbar{top:var(--campus-header);z-index:20;max-width:960px;margin:0 auto}
+@media screen and (max-width:960px){
+  body.campus-app .rp-toolbar{flex-wrap:wrap}
+  body.campus-app .rp-toolbar .hint{margin-right:0;flex-basis:100%}
+}
+</style>
+</head>
+<body class="campus-app edition-two" data-report-app="owner">
+
+<header class="site-header">
+  <nav class="site-nav" aria-label="主导航">
+    <div class="page-controls">
+      <a id="page-back" href="v2/paper.html" aria-label="返回" title="返回">
+        <svg width="22" height="22" aria-hidden="true" focusable="false"><use href="assets/icons/navigation.svg#back"></use></svg>
+      </a>
+      <a id="page-home" href="v2/" aria-label="首页" title="首页">
+        <svg width="22" height="22" aria-hidden="true" focusable="false"><use href="assets/icons/navigation.svg#home"></use></svg>
+      </a>
+    </div>
+  </nav>
+</header>
+<script src="assets/global-nav.js"></script>
+
+<main class="sample-shell">
+
+<div class="toolbar rp-toolbar">
+  <span class="rp-roles" role="tablist" aria-label="换版式">
+    <button class="rp-role" type="button" data-role-btn="parent" role="tab">家长版</button>
+    <button class="rp-role" type="button" data-role-btn="student" role="tab">学生版</button>
+    <button class="rp-role on" type="button" data-role-btn="teacher" role="tab">老师版</button>
+  </span>
+  <span class="hint" id="rpt-role-note"></span>
+  <a class="btn ghost" id="rpt-back" href="v2/paper.html">返回试卷诊断</a>
+  <button class="btn ghost" id="rpt-edit" type="button">编辑内容</button>
+  <button class="btn solid" id="rpt-print" type="button">打印 / 存为 PDF</button>
+</div>
+
+<div id="rpt-root"><div class="rpt-loading">正在读取诊断记录…</div></div>
+
+</main>
+
+<script src="v2/report-roles.js?v=20261212-score-evidence"></script>
+</body>
+</html>

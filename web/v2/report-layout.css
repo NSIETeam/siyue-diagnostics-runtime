@@ -1,0 +1,362 @@
+/* Tabler-style report layer. Isolated from design demos by .campus-app. */
+body.campus-app {
+  --tblr-primary-rgb: 23, 102, 205;
+  --tblr-body-color: #322319;
+  --tblr-secondary-color: #817267;
+  --tblr-border-color: var(--campus-line, #ece3dd);
+  --tblr-bg-surface: #fff;
+  --tblr-bg-surface-secondary: #fbf8f6;
+  --tblr-border-radius: 8px;
+  --tblr-box-shadow-card: 0 1px 3px rgb(24 36 51 / 5%);
+  color: var(--tblr-body-color);
+  font: 14px/1.55 Inter, "SF Pro Text", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+
+body.campus-app :where(.sample-shell, #view:has(> .report-head)) {
+  min-width: 0;
+  color: var(--tblr-body-color);
+}
+
+body.campus-app :where(.sample-shell, #view:has(> .report-head)) :where(h1, h2, h3, h4) {
+  color: var(--tblr-body-color);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+
+body.campus-app :where(.sample-shell, #view:has(> .report-head)) :where(p, li, td, th, a, summary, button, input, select) {
+  overflow-wrap: anywhere;
+}
+
+body.campus-app :where(.sample-shell, #view:has(> .report-head)) a { color: var(--tblr-primary); }
+body.campus-app :where(.sample-shell, #view:has(> .report-head)) :where(a, button, summary, input, select):focus-visible {
+  outline: 2px solid rgb(var(--tblr-primary-rgb) / 45%);
+  outline-offset: 2px;
+}
+
+/* Canvas and report identity */
+body.campus-app .sample-shell {
+  width: min(100%, 1180px);
+  padding: 20px clamp(16px, 3vw, 36px) 52px;
+}
+
+body.campus-app :where(.report-cover, #view > .report-head) {
+  position: relative;
+  overflow: hidden;
+  margin: 0 0 14px;
+  padding: clamp(20px, 2.8vw, 30px);
+  border: 1px solid var(--tblr-border-color);
+  border-radius: var(--tblr-border-radius);
+  background: linear-gradient(135deg, #fff, #fdfbf9);
+  box-shadow: var(--tblr-box-shadow-card);
+  color: var(--tblr-body-color);
+}
+
+/* The live wizard's edition theme has a more specific dark report-head rule. */
+body.campus-app #view > .report-head {
+  border: 1px solid var(--tblr-border-color);
+  border-radius: var(--tblr-border-radius);
+  background: linear-gradient(135deg, #fff, #fdfbf9);
+  box-shadow: var(--tblr-box-shadow-card);
+  color: var(--tblr-body-color);
+}
+
+body.campus-app #view > .report-head :is(h1, .eyebrow, .meta) {
+  color: var(--tblr-body-color);
+}
+
+body.campus-app #view > .report-head .eyebrow,
+body.campus-app #view > .report-head .meta {
+  color: var(--tblr-secondary-color);
+}
+
+body.campus-app :where(.report-cover, #view > .report-head)::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--tblr-primary);
+  content: "";
+}
+
+body.campus-app :where(.report-cover h1, #view > .report-head h1) {
+  margin: 7px 0;
+  color: var(--tblr-body-color);
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 650;
+}
+
+body.campus-app :where(.sample-meta, #view > .report-head .eyebrow) {
+  margin: 0;
+  color: var(--tblr-secondary-color);
+  font-size: 12px;
+}
+
+body.campus-app .sample-meta span {
+  padding: 2px 8px;
+  border: 1px solid rgb(var(--tblr-primary-rgb) / 24%);
+  border-radius: 4px;
+  background: rgb(var(--tblr-primary-rgb) / 8%);
+  color: var(--tblr-primary);
+  font-weight: 600;
+}
+
+body.campus-app :where(.sample-finding, #view > .report-head .meta) {
+  max-width: 76ch;
+  margin: 6px 0 0;
+  color: #66574c;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+body.campus-app .sample-caption { margin: 8px 0 0; color: var(--tblr-secondary-color); font-size: 12px; }
+body.campus-app #view > .report-head .register-student {
+  border-color: var(--tblr-primary); background: var(--tblr-primary); color: #fff;
+}
+
+/* Navigation and actions */
+body.campus-app .report-links,
+body.campus-app #view:has(> .report-head) > .report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 16px;
+}
+
+body.campus-app :where(.report-links a, .start-again),
+body.campus-app #view:has(> .report-head) > .report-actions .btn {
+  display: inline-flex;
+  min-height: var(--campus-control, 40px);
+  align-items: center;
+  justify-content: center;
+  padding: 7px 14px;
+  border: 1px solid var(--tblr-border-color);
+  border-radius: 6px;
+  background: #fff;
+  color: #4f4035;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+body.campus-app :where(.report-links a, .start-again):hover,
+body.campus-app #view:has(> .report-head) > .report-actions .btn:hover {
+  border-color: var(--tblr-primary); background: #fff; color: var(--tblr-primary);
+}
+
+body.campus-app #view:has(> .report-head) > .report-actions .btn-primary,
+body.campus-app :where(.sample-shell, #view:has(> .report-head)) .cnm-practice-actions button {
+  border-color: var(--tblr-primary); background: var(--tblr-primary); color: #fff;
+}
+
+/* Real generated report KPIs */
+body.campus-app #view:has(> .report-head) > .summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+body.campus-app #view:has(> .report-head) > .summary > .stat {
+  min-width: 0;
+  min-height: 104px;
+  padding: 17px;
+  border: 1px solid var(--tblr-border-color);
+  border-radius: var(--tblr-border-radius);
+  background: var(--tblr-bg-surface);
+  box-shadow: var(--tblr-box-shadow-card);
+}
+
+body.campus-app #view:has(> .report-head) > .summary > .stat b {
+  color: var(--tblr-body-color); font-size: clamp(25px, 3vw, 31px); font-weight: 650;
+}
+body.campus-app #view:has(> .report-head) > .summary > .stat small { color: var(--tblr-secondary-color); font-size: 12px; }
+body.campus-app #view:has(> .report-head) > .summary > .stat.weak { border-width: 1px; border-top: 3px solid #f59f00; }
+
+body.campus-app #view:has(> .report-head) > .verdict {
+  margin: 0 0 8px;
+  padding: 12px 15px;
+  border: 1px solid rgb(var(--tblr-primary-rgb) / 25%);
+  border-left: 4px solid var(--tblr-primary);
+  border-radius: 6px;
+  background: rgb(var(--tblr-primary-rgb) / 7%);
+  color: #6b462b;
+  font-size: 14px;
+}
+body.campus-app #view:has(> .report-head) > .report-scope { margin: 8px 2px 16px; color: var(--tblr-secondary-color); font-size: 12px; }
+
+body.campus-app .sample-content:not([hidden]) { display: block; }
+body.campus-app .sample-content > * { min-width: 0; }
+
+/* Report cards shared by sample and live output */
+body.campus-app :where(.sample-panel, #view:has(> .report-head) > .panel),
+body.campus-app :where(.sample-shell, #view:has(> .report-head)) .report-insights > section,
+body.campus-app :where(.sample-shell, #view:has(> .report-head)) .report-insights > div > section {
+  min-width: 0;
+  margin: 0 0 16px;
+  padding: clamp(16px, 2vw, 22px);
+  border: 1px solid var(--tblr-border-color);
+  border-radius: var(--tblr-border-radius);
+  background: var(--tblr-bg-surface);
+  box-shadow: var(--tblr-box-shadow-card);
+}
+body.campus-app #view:has(> .report-head) > .panel { margin-top: 16px; }
+
+body.campus-app :where(.sample-panel, #view:has(> .report-head) > .panel, .report-insights section) > h2,
+body.campus-app .panel-heading {
+  margin: 0 0 14px;
+  padding: 0 0 11px;
+  border-bottom: 1px solid var(--tblr-border-color);
+}
+body.campus-app :where(.sample-panel, #view:has(> .report-head) > .panel, .report-insights section) > h2,
+body.campus-app .panel-heading h2 {
+  margin: 0; padding: 0; border: 0; color: var(--tblr-body-color); font-size: 17px; font-weight: 600;
+}
+body.campus-app .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+body.campus-app #sample-status {
+  margin: 14px 0; padding: 16px; border: 1px solid var(--tblr-border-color); border-radius: 8px;
+  background: #fff; color: var(--tblr-secondary-color);
+}
+
+/* Answer evidence stays fully readable; details expand without clipping. */
+body.campus-app details.answer-row { display: block; min-width: 0; padding: 13px 0; border-top-color: var(--tblr-border-color); }
+body.campus-app .answer-row summary { min-width: 0; }
+body.campus-app .answer-row summary > div { min-width: 0; }
+body.campus-app .answer-row summary strong { display: block; color: var(--tblr-body-color); white-space: normal; }
+body.campus-app .question-index,
+body.campus-app .panel-heading :where(span, a),
+body.campus-app .sample-panel small { color: var(--tblr-secondary-color); }
+body.campus-app .verdict-tag { border-radius: 4px; padding: 2px 7px; }
+body.campus-app .verdict-tag.correct { background: #f6eee9; color: #8b430f; }
+body.campus-app .verdict-tag.wrong { background: #fff3e3; color: #a85d00; }
+body.campus-app .answer-detail {
+  max-width: 100%; padding: 11px 13px; border: 1px solid #f0ebe7; border-radius: 6px;
+  background: var(--tblr-bg-surface-secondary); color: #4f4035; white-space: normal;
+}
+
+body.campus-app #view:has(> .report-head) :where(.root-item, .path-item) {
+  border: 1px solid var(--tblr-border-color); border-radius: 6px; background: var(--tblr-bg-surface-secondary);
+}
+body.campus-app #view:has(> .report-head) .root-item { border-left: 3px solid #f59f00; }
+body.campus-app #view:has(> .report-head) :where(.root-item .dot, .path-item .no) { border-radius: 50%; background: var(--tblr-primary); }
+body.campus-app #view:has(> .report-head) .pill {
+  border-color: #ddd2ca; border-radius: 4px; background: #fff; color: #66574c;
+}
+body.campus-app #view:has(> .report-head) .pill.root { border-color: var(--tblr-primary); background: var(--tblr-primary); color: #fff; }
+
+/* Shared insight, radar, recommendation and exam modules */
+body.campus-app :where(.sample-shell, #view:has(> .report-head)) .report-insights {
+  display: grid; min-width: 0; gap: 0; margin: 0;
+}
+body.campus-app :where(.sample-shell, #view:has(> .report-head)) .relation-columns {
+  grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+}
+body.campus-app :where(.sample-shell, #view:has(> .report-head)) .relation-side {
+  min-width: 0; padding: 13px; border: 1px solid var(--tblr-border-color); border-left: 3px solid var(--tblr-primary);
+  border-radius: 6px; background: var(--tblr-bg-surface-secondary);
+}
+body.campus-app :where(.sample-shell, #view:has(> .report-head)) .insights-topic { border-top-color: var(--tblr-border-color); }
+body.campus-app :where(.sample-shell, #view:has(> .report-head)) .report-dimensions { margin-top: 0; }
+body.campus-app :where(.sample-shell, #view:has(> .report-head)) .dimensions-radar {
+  grid-template-columns: minmax(250px, .9fr) minmax(280px, 1.1fr); gap: 7px 24px;
+}
+body.campus-app :where(.sample-shell, #view:has(> .report-head)) .dimensions-radar-svg { width: 100%; max-height: 275px; }
+body.campus-app :where(.sample-shell, #view:has(> .report-head)) :where(.radar-grid, .radar-axis) { stroke: #ded3cc; }
+body.campus-app :where(.sample-shell, #view:has(> .report-head)) .radar-known { stroke: var(--tblr-primary); }
+body.campus-app :where(.sample-shell, #view:has(> .report-head)) .radar-point { fill: var(--tblr-primary); }
+body.campus-app :where(.sample-shell, #view:has(> .report-head)) .dimension-score { color: var(--tblr-primary); }
+body.campus-app :where(.sample-shell, #view:has(> .report-head)) .dimension-plans {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr)); align-items: stretch; gap: 12px;
+}
+body.campus-app :where(.sample-shell, #view:has(> .report-head)) .dimension-plan {
+  height: 100%; padding: 14px; border: 1px solid var(--tblr-border-color); border-radius: 6px;
+  background: var(--tblr-bg-surface-secondary);
+}
+body.campus-app :where(.sample-shell, #view:has(> .report-head)) .dimension-check { color: #8b430f; }
+body.campus-app :where(.sample-shell, #view:has(> .report-head)) :where(.cnm-practice-question, .report-exams article, .school-exams article) {
+  border-color: var(--tblr-border-color);
+}
+body.campus-app :where(.sample-shell, #view:has(> .report-head)) :where(button, select, input[type="text"]) {
+  min-height: var(--campus-control, 40px); border-color: #dcd1c9; border-radius: 6px;
+}
+
+body.campus-app #view:has(> .report-head) :where(details.review > summary, .coverage-list) {
+  border-color: var(--tblr-border-color); border-radius: 6px; background: #fff; color: #4f4035;
+}
+body.campus-app #view:has(> .report-head) details.review > summary:hover {
+  border-color: var(--tblr-primary); background: rgb(var(--tblr-primary-rgb) / 7%); color: var(--tblr-primary);
+}
+body.campus-app #view:has(> .report-head) .review-body { border-color: var(--tblr-border-color); background: #fff; }
+body.campus-app #view:has(> .report-head) :where(table.tbl th, table.tbl td, table.tbl thead, table.tbl tbody, table.tbl tr) {
+  border-color: var(--tblr-border-color);
+}
+body.campus-app #view:has(> .report-head) table.tbl tbody tr:hover { background: rgb(var(--tblr-primary-rgb) / 7%); color: var(--tblr-body-color); }
+body.campus-app .sample-end { margin: 8px 0 0; }
+
+@media (max-width: 720px) {
+  body.campus-app #view:has(> .report-head) > .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.campus-app :where(.sample-shell, #view:has(> .report-head)) .dimensions-radar { display: block; }
+  body.campus-app :where(.sample-shell, #view:has(> .report-head)) .dimensions-radar-svg {
+    display: block; max-width: 440px; margin: 0 auto 8px;
+  }
+}
+
+@media (max-width: 560px) {
+  body.campus-app .sample-shell { padding: 12px 12px 38px; }
+  body.campus-app :where(.report-cover, #view > .report-head) { padding: 18px 16px; }
+  body.campus-app .report-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.campus-app .report-links a { width: 100%; }
+  body.campus-app :where(.sample-shell, #view:has(> .report-head)) .relation-columns { grid-template-columns: 1fr; }
+  body.campus-app #view:has(> .report-head) > .summary > .stat { min-height: 90px; padding: 13px; }
+  body.campus-app #view:has(> .report-head) > .report-actions .btn { flex: 1 1 100%; }
+  body.campus-app .panel-heading { align-items: flex-start; }
+  body.campus-app .answer-row summary { gap: 8px; }
+  body.campus-app .verdict-tag { max-width: 72px; text-align: center; }
+  body.campus-app :where(.sample-shell, #view:has(> .report-head)) .observation-row {
+    grid-template-columns: minmax(42px, auto) minmax(70px, .4fr) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 350px) {
+  body.campus-app #view:has(> .report-head) > .summary { grid-template-columns: 1fr; }
+}
+
+@media print {
+  body.campus-app { background: #fff !important; color: #111; font-size: 10.5pt; }
+  body.campus-app :where(.sample-shell, #view:has(> .report-head)) { width: 100%; max-width: none; padding: 0; }
+  body.campus-app :where(.report-cover, #view > .report-head) {
+    margin-bottom: 7mm; padding: 0 0 4mm 4mm; border: 0; border-left: 1.5mm solid #555;
+    border-radius: 0; background: #fff !important; box-shadow: none;
+  }
+  body.campus-app :where(.report-cover, #view > .report-head)::before { display: none; }
+  body.campus-app :where(.report-cover h1, #view > .report-head h1, .sample-meta, .sample-meta span, .sample-finding, .sample-caption, #view > .report-head .eyebrow, #view > .report-head .meta) {
+    color: #111 !important;
+  }
+  body.campus-app #view:has(> .report-head) > .summary { grid-template-columns: repeat(4, 1fr); gap: 3mm; }
+  body.campus-app #view:has(> .report-head) > .summary > .stat {
+    min-height: 0; padding: 4mm; border: 1px solid #999; box-shadow: none;
+  }
+  body.campus-app :where(.sample-panel, #view:has(> .report-head) > .panel),
+  body.campus-app :where(.sample-shell, #view:has(> .report-head)) .report-insights > section,
+  body.campus-app :where(.sample-shell, #view:has(> .report-head)) .report-insights > div > section {
+    margin: 0 0 5mm; padding: 4mm; border: 1px solid #aaa; box-shadow: none;
+  }
+  body.campus-app :where(.sample-panel, .dimension-plan, .relation-side, .root-item, .path-item, .review-q, .answer-row, .cnm-practice-question, .report-exams article) {
+    break-inside: avoid;
+  }
+  body.campus-app :where(.report-links, .sample-end, #sample-status, #view > .report-actions, .dimension-edit, .panel-heading > a) {
+    display: none !important;
+  }
+  body.campus-app :where(.answer-row, .insights-topic):not([open]) > :not(summary) { display: block !important; }
+  body.campus-app :where(.answer-row, .insights-topic) > summary { list-style: none; }
+  body.campus-app a { color: #111 !important; text-decoration: underline; }
+}
+
+body.campus-app .sample-shell { max-width: 1020px; }
+body.campus-app .report-cover { padding: 14px 20px; background: #fff; }
+body.campus-app .report-cover h1 { margin: 4px 0; font-size: clamp(22px, 3vw, 29px); }
+body.campus-app .sample-finding { line-height: 1.5; margin: 2px 0 0; }
+body.campus-app .sample-content .report-fold { margin: 0 0 12px; }
+body.campus-app #view .report-insights > .report-fold { margin: 0 0 12px; }
+body.campus-app .sample-content .trial { margin-bottom: 12px; }
+@media (max-width:560px) { body.campus-app .report-cover { padding: 12px 14px; } }
+body.campus-app .shell:has(#view > .report-head) > .clinic-intro { display: none; }

@@ -1,0 +1,25 @@
+.bank-open{margin-left:8px;border:1px solid #573923;border-radius:7px;background:#fff;color:#573923;padding:7px 12px;font:inherit;cursor:pointer}.bank-dialog{width:min(760px,calc(100% - 28px));max-height:calc(100vh - 32px);padding:0;border:0;border-radius:16px;background:#fbf9f8;color:#28221e;box-shadow:0 20px 70px #241a1344}.bank-dialog::backdrop{background:#22181166}.bank-shell{padding:20px}.bank-shell header{display:flex;align-items:center;justify-content:space-between;gap:12px}.bank-shell h2{margin:0;font-size:20px}.bank-close{border:0;background:transparent;font-size:24px;line-height:1;cursor:pointer}.bank-query{display:grid;grid-template-columns:1fr 1fr 2fr auto;gap:9px;align-items:end;margin:16px 0}.bank-query label{display:grid;gap:4px;font-size:13px;color:#605853}.bank-query input,.bank-query select,.bank-query>button,.bank-page button{min-height:38px;border:1px solid #bcb4af;border-radius:7px;padding:7px 10px;background:#fff;font:inherit}.bank-query>button,.bank-page button:not(:disabled){background:#573923;color:#fff;border-color:#573923;cursor:pointer}.bank-status{padding:8px 10px;border-radius:8px;background:#f4f1ee;color:#605853;font-size:13px}.bank-results{display:grid;gap:10px;margin-top:12px}.bank-item{padding:13px;border:1px solid #e5dfdb;border-radius:10px;background:#fff}.bank-item h3{margin:0 0 5px;font-size:16px}.bank-item small{color:#726d69}.bank-item p{margin:.5em 0;white-space:pre-wrap;line-height:1.55}.bank-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:9px}.bank-actions a{color:#573923}.bank-actions button,.bank-actions summary{cursor:pointer}.bank-original-note{color:#875b22;font-size:13px}.bank-page{display:flex;justify-content:center;align-items:center;gap:12px;margin:4px 0 2px}.bank-page button:disabled{opacity:.45;cursor:not-allowed}@media(max-width:620px){.bank-dialog{width:calc(100% - 16px);max-height:calc(100vh - 16px)}.bank-shell{padding:15px}.bank-query{grid-template-columns:1fr 1fr}.bank-query .bank-keyword{grid-column:1/-1}.bank-query>button{grid-column:1/-1}.bank-open{margin-left:0;margin-top:8px}.bank-actions{align-items:flex-start;flex-direction:column}}
+
+.bank-open{margin:0;white-space:nowrap;font-size:14px}.bank-shell header{background:transparent;position:static}.bank-group{display:grid;gap:6px;min-width:0}.bank-group h3{font-size:15px;margin:4px 0;color:#513826}.bank-item>summary{cursor:pointer;overflow-wrap:anywhere}.bank-item>summary strong{font-size:15px;font-weight:600}.bank-item>summary small{display:block;overflow-wrap:anywhere;margin-top:4px}.bank-body{white-space:pre-wrap;overflow-wrap:anywhere}.bank-actions{font-size:14px}.bank-actions button{border:1px solid #aca49e;background:white;border-radius:6px;padding:5px 10px}.bank-body img{display:block}.bank-dialog{overscroll-behavior:contain}
+
+.bank-item:not([open])>summary strong{display:-webkit-inline-box;vertical-align:top;max-width:calc(100% - 1.5em);overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2}.bank-item[open]>summary strong{color:#513826}
+
+.bank-provenance{margin:.55rem 0;color:#544a43;font-size:.88rem}.bank-provenance code{overflow-wrap:anywhere}.bank-item .question-formula{white-space:normal}.bank-body,.bank-answer{max-width:100%;overflow-x:auto}.bank-item math{font-size:1.03em}.bank-item:not([open])>summary strong{line-height:1.7;padding-block:.1em}
+.bank-public-sources { margin: 0 0 .75rem; font-size: .875rem; }
+.bank-public-sources summary { cursor: pointer; }
+.bank-public-sources a { display: block; width: fit-content; padding: .3rem 0; }
+
+.bank-switch { margin: .75rem 0 0; }
+.exam-actions { display: flex; gap: 6px; }
+.exam-actions button { min-height: 38px; padding: 6px 10px; border: 1px solid #bcb4af; border-radius: 7px; background: white; color: #573923; font: inherit; cursor: pointer; white-space: nowrap; }
+.exam-actions button[type=submit] { background: #573923; border-color: #573923; color: white; }
+.exam-lookup .bank-query input, .exam-lookup .bank-query select { box-sizing: border-box; width: 100%; min-width: 0; }
+.exam-note { margin: 0 0 .65rem; color: #605853; font-size: 13px; }
+.exam-lookup .bank-item { min-width: 0; overflow-wrap: anywhere; }
+.exam-knowledge:empty { display: none; }
+.exam-knowledge a { border-radius: 5px; background: #f4f0ed; padding: 3px 7px; }
+@media (max-width: 620px) {
+  .exam-actions { grid-column: 1 / -1; }
+  .exam-actions button { flex: 1; min-height: 44px; }
+  .exam-knowledge { flex-direction: row; }
+}

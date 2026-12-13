@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<base href="../">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>示例诊断报告 · 三件套 · 思跃培优</title>
+<meta name="description" content="同一份诊断记录按使用人拆成三份：家长版 2 页讲清水平与班型，学生版 9 页错题重做与同类题，老师版 3 页逐题全量数据。">
+<meta name="theme-color" content="#FFFDFA">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20fill%3D%22%23F97316%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.9%22%20stroke-linejoin%3D%22round%22%20d%3D%22M9.5%206.5h8l6%206v13h-14z%22%2F%3E%3C%2Fsvg%3E">
+<link rel="stylesheet" href="v2/report.css">
+<link rel="stylesheet" href="v2/report-extra.css">
+<link rel="stylesheet" href="v2/report-roles.css">
+<link rel="stylesheet" href="assets/page-nav.css?v=43">
+<script defer src="assets/page-nav.js"></script>
+<link rel="stylesheet" href="assets/campus-layout.css">
+<script defer src="assets/campus-layout.js"></script>
+<link rel="stylesheet" href="assets/theme-orange.css">
+<style>
+/* 平台外壳里的报告工具栏：和报告正文同宽居中；不吸顶，跟着页面一起往上滚走 */
+body.campus-app .rp-toolbar{position:static;top:auto;z-index:auto;max-width:960px;margin:0 auto}
+/* 三件套用法收成一枚圆圈感叹号，就放在「家长版」那一行的最左边，点开才展开 */
+.usage-pop{position:relative;flex:none}
+.usage-pop>summary{display:grid;place-items:center;width:30px;height:30px;padding:0;margin:0;
+  border:1px solid var(--line);border-radius:50%;background:var(--card);
+  color:var(--o-700);cursor:pointer;list-style:none}
+.usage-pop>summary::-webkit-details-marker{display:none}
+.usage-pop>summary::before{content:none}
+.usage-pop>summary svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.usage-pop>summary:hover,.usage-pop[open]>summary{background:var(--o-50);border-color:var(--o-200)}
+/* 示例页专用的收边：宽屏按固定列宽排，最后一列吃掉剩余宽度，
+   长句就地折行，避免文字贴到卡片边框上（实测会溢出 5~6px）；
+   窄屏改用自动列宽，否则固定列宽 + 表头 width 会把表格撑出屏幕。 */
+#rpt-root table{width:100%;min-width:0}
+#rpt-root th,#rpt-root td{overflow-wrap:anywhere;word-break:break-word}
+@media screen and (min-width:701px){#rpt-root table{table-layout:fixed}}
+@media screen and (max-width:700px){#rpt-root table{table-layout:auto}}
+/* 三件套用法浮层：谁看哪份、打印几页，点开才看 */
+.sample-usage{position:absolute;top:calc(100% + 8px);left:0;z-index:60;
+  display:grid;gap:6px;width:min(540px,calc(100vw - 56px));
+  padding:14px 16px;border:1px solid var(--line);border-radius:10px;
+  background:var(--card);box-shadow:0 10px 28px #3d28191f;
+  font-size:13px;color:var(--ink-2);line-height:1.6;text-align:left}
+.sample-usage b{color:var(--ink)}
+.sample-usage .who{font-weight:700;color:var(--o-700)}
+.sample-usage .mark{display:inline-block;margin-left:2px;padding:1px 7px;border-radius:99px;
+  background:var(--o-50);border:1px solid var(--o-200);color:var(--o-700);font-size:12px;font-weight:600}
+@media print{.usage-pop{display:none!important}}
+@media screen and (max-width:960px){
+  body.campus-app .rp-toolbar{flex-wrap:wrap}
+  body.campus-app .rp-toolbar .hint{margin-right:0;flex-basis:100%}
+  /* 窄屏工具栏是居中排的，图标不一定贴着左边，改成整屏宽的浮层，位置由脚本量 */
+  .sample-usage{position:fixed;left:12px;right:12px;width:auto;top:120px;max-height:calc(100vh - 160px);overflow:auto}
+}
+</style>
+</head>
+<body class="campus-app edition-two">
+
+<header class="site-header">
+  <nav class="site-nav" aria-label="主导航">
+    <div class="page-controls">
+      <a id="page-back" href="v2/" aria-label="返回" title="返回">
+        <svg width="22" height="22" aria-hidden="true" focusable="false"><use href="assets/icons/navigation.svg#back"></use></svg>
+      </a>
+      <a id="page-home" href="v2/" aria-label="首页" title="首页">
+        <svg width="22" height="22" aria-hidden="true" focusable="false"><use href="assets/icons/navigation.svg#home"></use></svg>
+      </a>
+    </div>
+  </nav>
+</header>
+<script src="assets/global-nav.js"></script>
+
+<main class="sample-shell">
+
+<div class="toolbar rp-toolbar">
+  <details class="usage-pop" id="usage-pop">
+    <summary aria-label="三件套用法说明" title="三件套用法说明">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.2"/><path d="M12 11.2v5.6"/><circle cx="12" cy="7.7" r="1.15" fill="currentColor" stroke="none"/></svg>
+    </summary>
+    <div class="sample-usage" id="rpt-usage" aria-live="polite"></div>
+  </details>
+  <span class="rp-roles" role="tablist" aria-label="换版式">
+    <button class="rp-role" type="button" data-role-btn="parent" role="tab" aria-selected="false">家长版</button>
+    <button class="rp-role" type="button" data-role-btn="student" role="tab" aria-selected="false">学生版</button>
+    <button class="rp-role" type="button" data-role-btn="teacher" role="tab" aria-selected="false">老师版</button>
+  </span>
+  <span class="hint" id="rpt-role-note">示例数据 · 家长版版式（A4 两页）</span>
+  <a class="btn ghost" href="v2/paper.html">自己录一份</a>
+  <button class="btn solid" id="rpt-print" type="button">打印 / 存为 PDF</button>
+</div>
+
+<div id="rpt-root"><div class="rpt-loading">正在排版示例报告…</div></div>
+
+</main>
+
+<script src="v2/report-roles.js?v=20261212-score-evidence"></script>
+<script src="v2/sample-demo.js"></script>
+<script src="v2/sample.js"></script>
+</body>
+</html>

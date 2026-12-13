@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>知识图谱 · 学情诊断 · 知识图谱</title>
+<meta name="description" content="3,442 个知识点与 4,915 条先修关系构成的全图谱：点开任意知识点，看它建立在什么之上、又通向哪里。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="学情诊断 · 知识图谱">
+<meta property="og:title" content="知识图谱 · 学情诊断 · 知识图谱">
+<meta property="og:description" content="3,442 个知识点与 4,915 条先修关系构成的全图谱：点开任意知识点，看它建立在什么之上、又通向哪里。">
+<meta property="og:url" content="https://www.siyuejn.com/diagnostics/explore/">
+<meta property="og:image" content="https://www.siyuejn.com/diagnostics/assets/og-cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="知识图谱 · 学情诊断 · 知识图谱">
+<meta name="twitter:description" content="3,442 个知识点与 4,915 条先修关系构成的全图谱：点开任意知识点，看它建立在什么之上、又通向哪里。">
+<meta name="twitter:image" content="https://www.siyuejn.com/diagnostics/assets/og-cover.jpg">
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20fill%3D%22%23000%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.9%22%20stroke-linejoin%3D%22round%22%20d%3D%22M9.5%206.5h8l6%206v13h-14z%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%20d%3D%22M17.5%206.5v6h6%22%2F%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M11.5%2019h4.5v1.2h-4.5zM11.5%2022h7v1.2h-7z%22%2F%3E%3C%2Fsvg%3E">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/explore.css?v=43">
+<link rel="stylesheet" href="../assets/exam-evidence.css">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="知识图谱">
+<link rel="stylesheet" href="../assets/pwa.css">
+<link rel="stylesheet" href="../assets/page-nav.css?v=43">
+<script defer src="../assets/page-nav.js"></script>
+<link rel="stylesheet" href="../assets/campus-layout.css">
+<script defer src="../assets/campus-layout.js"></script>
+<link rel="stylesheet" href="../assets/theme-orange.css">
+</head>
+<body class="campus-app page-explore">
+<header class="site-header">
+  <nav class="site-nav" aria-label="主导航">
+    <div class="page-controls">
+      <a id="page-back" href="../" aria-label="返回" title="返回">
+        <svg width="22" height="22" aria-hidden="true" focusable="false"><use href="../assets/icons/navigation.svg#back"></use></svg>
+      </a>
+      <a id="page-home" href="../" aria-label="首页" title="首页">
+        <svg width="22" height="22" aria-hidden="true" focusable="false"><use href="../assets/icons/navigation.svg#home"></use></svg>
+      </a>
+    </div>
+  </nav>
+</header>
+<script src="../assets/global-nav.js"></script>
+<script src="../assets/question-search.js"></script>
+<script src="../assets/search-actions.js"></script>
+<script src="../assets/vendor/katex.min.js"></script>
+<script src="../assets/question-math.js"></script>
+<script src="../assets/question-preview.js"></script>
+<script src="../explore/search.js"></script>
+<div class="explore">
+  <aside id="side" class="side">
+    <div class="side-tools">
+      <input id="q" type="search" placeholder="搜索知识点" autocomplete="off" aria-label="搜索知识点名称、章节或编号">
+      <details id="directory-filter">
+        <summary title="筛选学段、年级和领域"><span id="filter-label">全部</span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></summary>
+        <div class="filter-panel">
+          <span class="filter-title">学段</span>
+          <div class="stage-tabs" id="stage-tabs" role="group" aria-label="学段">
+            <button type="button" class="stage-tab on" data-stage="" aria-pressed="true">全部</button>
+            <button type="button" class="stage-tab" data-stage="p" aria-pressed="false">小学</button>
+            <button type="button" class="stage-tab" data-stage="j" aria-pressed="false">初中</button>
+            <button type="button" class="stage-tab" data-stage="h" aria-pressed="false">高中</button>
+          </div>
+          <div class="filter-row">
+            <label for="fGrade">年级 / 册次</label>
+            <select id="fGrade" aria-label="年级">
+              <option value="">全部年级</option>
+              <option value="1">一年级</option><option value="2">二年级</option><option value="3">三年级</option>
+              <option value="4">四年级</option><option value="5">五年级</option><option value="6">六年级</option>
+              <option value="7">七年级</option><option value="8">八年级</option><option value="9">九年级</option>
+              <option value="10">高一（必修第一册）</option><option value="11">高二（必修第二册）</option>
+              <option value="12">选必一（选择性必修第一册）</option><option value="13">选必二（选择性必修第二册）</option><option value="14">选必三（选择性必修第三册）</option>
+            </select>
+            <label for="fDomain">领域</label>
+            <select id="fDomain" aria-label="领域"><option value="">全部领域</option></select>
+          </div>
+          <button id="reset-filter" type="button" hidden>清除筛选</button>
+        </div>
+      </details>
+    </div>
+    <div id="list" class="list"><p class="muted" style="padding:12px">正在加载知识点…</p></div>
+  </aside>
+  <section class="graph-pane" aria-label="局部先修图">
+    <div class="graph-toolbar">
+      <button type="button" id="list-toggle" class="list-toggle" aria-expanded="false" aria-controls="side">知识点目录</button>
+      <button type="button" id="side-collapse" class="side-collapse" aria-expanded="true" aria-controls="side">收起目录</button>
+      <div class="depth" id="depth-switch" role="group" aria-label="向上先修层数">
+        <div class="seg">
+          <button type="button" data-depth="1" aria-pressed="false" aria-label="1 层"><span class="wide-only">1 层</span><span class="narrow-only">1层</span></button>
+          <button type="button" data-depth="2" class="on" aria-pressed="true" aria-label="2 层"><span class="wide-only">2 层</span><span class="narrow-only">2层</span></button>
+          <button type="button" data-depth="3" aria-pressed="false" aria-label="3 层"><span class="wide-only">3 层</span><span class="narrow-only">3层</span></button>
+          <button type="button" data-depth="all" aria-pressed="false" aria-label="全部">全部</button>
+        </div>
+      </div>
+      <div class="zoom-tools" role="group" aria-label="缩放">
+        <button type="button" id="btn-zoom-out" aria-label="缩小" title="缩小"><svg class="zoom-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14.6 14.6 19.5 19.5M7.4 10h5.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="zoom-label">缩小</span></button>
+        <button type="button" id="btn-zoom-in" aria-label="放大" title="放大"><svg class="zoom-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14.6 14.6 19.5 19.5M7.4 10h5.2M10 7.4v5.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="zoom-label">放大</span></button>
+        <button type="button" id="btn-fit" aria-label="适配画面" title="适配画面"><svg class="zoom-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="zoom-label">适配画面</span></button>
+      </div>
+    </div>
+    <p id="graph-fold" class="graph-fold" hidden></p>
+    <div id="graph-stage" class="graph-stage">
+      <div id="cy" hidden role="img" aria-label="选中知识点的局部先修图"></div>
+      <div id="graph-empty" class="graph-empty">
+        <p>选一个知识点后，这里只画它附近的先修，以及后面一层会用到它的知识点。</p>
+        <p class="muted">不会一次铺开全部知识点。点节点可以换选中项，滚轮或拖动可以缩放、平移。名称太长会省略，悬停或点按可看全名。</p>
+        <button type="button" id="pick-sample" class="btn btn-primary">先看看「配方法」</button>
+      </div>
+      <div id="node-tip" class="node-tip" role="tooltip" hidden></div>
+    </div>
+    <ul class="legend">
+      <li><i class="swatch sw-p"></i>小学</li>
+      <li><i class="swatch sw-j"></i>初中</li>
+      <li><i class="swatch sw-h"></i>高中</li>
+      <li><i class="swatch sw-c"></i>当前</li>
+      <li><i class="swatch line-hard"></i>硬先修（实线）</li>
+      <li><i class="swatch line-soft"></i>软先修（虚线）</li>
+    </ul>
+    <p id="graph-meta" class="graph-meta" role="status"></p>
+  </section>
+  <aside id="detail" class="detail"><p class="muted">正在加载…</p></aside>
+</div>
+<footer class="site-footer">
+  <p><a href="https://github.com/NSIETeam/siyue-diagnostics/issues/new/choose">提交 Issue</a></p>
+</footer>
+<script src="../assets/vendor/cytoscape.min.js"></script>
+<script src="../assets/vendor/dagre.min.js"></script>
+<script src="../assets/vendor/cytoscape-dagre.js"></script>
+<script src="../assets/exam-evidence.js"></script>
+<script src="app.js"></script>
+<script src="../assets/stats-config.js"></script>
+<script src="../assets/stats.js"></script>
+<script src="../assets/pwa.js"></script>
+</body>
+</html>
