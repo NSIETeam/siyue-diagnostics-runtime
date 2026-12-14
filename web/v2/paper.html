@@ -12,7 +12,7 @@
 <script defer src="assets/page-nav.js"></script>
 <link rel="stylesheet" href="assets/campus-layout.css">
 <script defer src="assets/campus-layout.js"></script>
-<link rel="stylesheet" href="v2/paper.css?v=20261212-auto-marking">
+<link rel="stylesheet" href="v2/paper.css?v=20261214-review">
 <link rel="stylesheet" href="v2/assessment-import.css?v=20261212-v2">
 <link rel="stylesheet" href="assets/theme-orange.css">
 </head>
@@ -142,7 +142,7 @@
           <option value="填空">填空</option>
           <option value="解答">解答</option>
         </select>
-        <label>满分 <input id="def-full" type="number" min="0" step="0.5" value="3"></label>
+        <label>满分 <input id="def-full" type="number" min="0.01" max="200" step="0.01" value="3"></label>
         <button class="btn btn-ghost" id="apply-all" type="button">满分应用到全部</button>
       </div>
       <label class="field">
@@ -179,6 +179,6 @@
 </main>
 
 <script src="assets/vendor/katex.min.js"></script>
-<script src="v2/paper.js?v=20261212-v1"></script>
+<script src="v2/paper.js?v=20261214-review"></script>
 </body>
 </html>

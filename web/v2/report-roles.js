@@ -47,8 +47,8 @@
     var n = typeof v === 'number' ? v : parseFloat(v);
     return isFinite(n) ? n : (dflt == null ? null : dflt);
   }
-  function one(n) { return (Math.round(n * 10) / 10).toFixed(1); }
-  function pf(n) { return one(n).replace(/\.0$/, ''); }
+  function pf(n) { return String(Math.round(n * 100) / 100); }
+  function rateText(n) { return String(Math.round(n * 10) / 10); }
   function pct(a, b) { return b ? a / b * 100 : 0; }
   function todayCN(d) {
     d = d || new Date();
@@ -61,11 +61,11 @@
   function normalizeQuestions(record) {
     return (record.verdicts || []).map(function (v) {
       var verdict = v.verdict || 'right';
-      var full = num(v.full, null);
+      var full = num(v.full, num(v.points, null));
       var type = v.type || '';
       if (full == null) full = type === '解答' ? 10 : 3;
       var got = num(v.got, null);
-      if (got == null) got = verdict === 'right' ? full : verdict === 'half' ? Math.round(full / 2 * 10) / 10 : 0;
+      if (got == null) got = verdict === 'right' ? full : verdict === 'half' ? Math.ceil(Math.round(full * 100) / 2) / 100 : 0;
       return {
         no: v.n, type: type || '未标注', know: v.topic || '未标注知识点',
         level: v.level || '未标注', full: full, got: Math.min(got, full), avg: num(v.avg, null),
@@ -266,7 +266,7 @@
   }
 
   function autoParentVerdict(m) {
-    var txt = '本次得分 ' + pf(m.score) + ' / ' + pf(m.totalFull) + ' 分，得分率 ' + pf(m.rate) + '%。';
+    var txt = '本次得分 ' + pf(m.score) + ' / ' + pf(m.totalFull) + ' 分，得分率 ' + rateText(m.rate) + '%。';
     if (!m.lost.length) return txt + '本次记录的题目全部满分。';
     txt += m.qs.length + ' 题中有 ' + m.lost.length + ' 题失分，共扣 ' + pf(m.lostScore) + ' 分。';
     if (m.kinds.blank.n) txt += '其中 ' + m.kinds.blank.n + ' 题已确认未作答。';
@@ -295,7 +295,7 @@
   function autoTeacherVerdict(m) {
     var txt = autoParentVerdict(m);
     if (m.avgKnown === m.qs.length && m.qs.length) {
-      txt += '本卷得分率' + (m.rate >= m.avgRate ? '高于' : '低于') + '已录入班均 ' + pf(Math.abs(m.rate - m.avgRate)) + ' 个百分点。';
+      txt += '本卷得分率' + (m.rate >= m.avgRate ? '高于' : '低于') + '已录入班均 ' + rateText(Math.abs(m.rate - m.avgRate)) + ' 个百分点。';
     }
     return txt;
   }
@@ -341,7 +341,7 @@
       var dy = 0; if (Math.sin(a) < -0.5) dy = -6; else if (Math.sin(a) > 0.5) dy = 8;
       lb += '<text x="' + lx.toFixed(1) + '" y="' + (ly + dy).toFixed(1) + '" text-anchor="' + an + '" dominant-baseline="central" font-size="10" font-family="sans-serif">' +
         '<tspan font-weight="700" fill="#2A1B0E">' + esc(shortMod(md.name)) + '</tspan>' +
-        '<tspan font-weight="700" fill="' + (md.rate < 50 ? '#B33A16' : '#E2570B') + '"> ' + pf(md.rate) + '%</tspan></text>';
+        '<tspan font-weight="700" fill="' + (md.rate < 50 ? '#B33A16' : '#E2570B') + '"> ' + rateText(md.rate) + '%</tspan></text>';
     });
     var hasAvg = list.every(function (md) { return md.avgRate != null; });
     var avgPoly = hasAvg
@@ -388,7 +388,7 @@
       var none = md.loss <= 0;
       var w = none ? 100 : Math.max(2, md.rate);
       var tick = md.avgRate != null
-        ? '<span class="tick" style="left:' + Math.min(99, md.avgRate).toFixed(1) + '%" title="班均 ' + pf(md.avgRate) + '%"></span>'
+        ? '<span class="tick" style="left:' + Math.min(99, md.avgRate).toFixed(1) + '%" title="班均 ' + rateText(md.avgRate) + '%"></span>'
         : '';
       return '<div class="lrow"><span class="ln">' + esc(md.name) + '</span>' +
         '<span class="lt' + (none ? ' none' : '') + '"><i class="lf" style="width:' + w.toFixed(1) + '%"></i>' + tick + '</span>' +
@@ -447,9 +447,9 @@
     var kpi2 = rankTxt
       ? '<div class="kpi"><div class="k">班级排名</div><div class="v">' + rankTxt + '</div>' +
         '<div class="d">超过全班 ' + Math.round((m.report.classSize - m.report.rank) / m.report.classSize * 100) + '% 的同学</div></div>'
-      : '<div class="kpi"><div class="k">班级平均</div><div class="v">' + (m.report.classAvg != null ? one(m.report.classAvg) : '—') + '</div>' +
+      : '<div class="kpi"><div class="k">班级平均</div><div class="v">' + (m.report.classAvg != null ? pf(m.report.classAvg) : '—') + '</div>' +
         '<div class="d">' + (m.report.classAvg == null ? '未填写班均' :
-          (m.score >= m.report.classAvg ? '高于班均 ' + one(m.score - m.report.classAvg) + ' 分' : '低于班均 ' + one(m.report.classAvg - m.score) + ' 分')) + '</div></div>';
+          (m.score >= m.report.classAvg ? '高于班均 ' + pf(m.score - m.report.classAvg) + ' 分' : '低于班均 ' + pf(m.report.classAvg - m.score) + ' 分')) + '</div></div>';
 
     /* 家长版只列最贵的 4 道，整页正好压在 A4 两面内；其余交给老师版逐题明细 */
     var PARENT_ROWS = 4;
@@ -462,7 +462,7 @@
       return '<tr><td class="q">' + esc(q.no) + '</td><td>' + esc(q.know) + '</td>' +
         '<td><span class="bdg ' + d + '">' + esc(q.level) + '</span></td>' +
         '<td class="s' + (q.got === 0 ? ' zero' : '') + '">' + pf(q.got) + ' <span style="color:var(--ink-3);font-weight:400">/' + pf(q.full) + '</span></td>' +
-        '<td class="s" style="color:var(--ink-2);font-weight:500">' + (q.avg != null ? one(q.avg) : '—') + '</td>' +
+        '<td class="s" style="color:var(--ink-2);font-weight:500">' + (q.avg != null ? pf(q.avg) : '—') + '</td>' +
         '<td>' + rich(firstSentence(whyOf(m, q))) + '</td></tr>';
     }).join('');
 
@@ -507,7 +507,7 @@
       '<div class="hero"><div>' + radarSvg(m.modules) + '</div>' +
       '<div class="heroR"><div class="kpis">' +
       '<div class="kpi hi"><div class="k">本次总分</div><div class="v">' + pf(m.score) + '<small>/' + pf(m.totalFull) + '</small></div>' +
-      '<div class="d">得分率 ' + pf(m.rate) + '%</div></div>' + kpi2 + '</div>' +
+      '<div class="d">得分率 ' + rateText(m.rate) + '%</div></div>' + kpi2 + '</div>' +
       '<div class="verdict">一句话结论：<b>' + esc(verdict) + '</b></div></div></div></section>' +
       '<section><h2>二、丢分的那几道题<em>共 ' + m.lost.length + ' 题 · ' + pf(m.lostScore) + ' 分</em></h2>' +
       '<table><thead><tr><th style="width:38px">题号</th><th>考的知识点</th><th style="width:40px">难度</th>' +
@@ -560,9 +560,9 @@
     var perfectTxt = s.names.perfect.length ? s.names.perfect.map(shortMod).join(' · ') : '—';
 
     var kpis = [
-      { k: '本次得分', v: pf(m.score) + '<small>/' + pf(m.totalFull) + '</small>', d: '得分率 ' + pf(m.rate) + '%', hi: 1 },
-      { k: '班级平均', v: m.report.classAvg != null ? one(m.report.classAvg) : '—',
-        d: m.report.classAvg == null ? '未填写班均' : (m.score >= m.report.classAvg ? '高于班均 ' + one(m.score - m.report.classAvg) + ' 分' : '低于班均 ' + one(m.report.classAvg - m.score) + ' 分'), hi: 1 },
+      { k: '本次得分', v: pf(m.score) + '<small>/' + pf(m.totalFull) + '</small>', d: '得分率 ' + rateText(m.rate) + '%', hi: 1 },
+      { k: '班级平均', v: m.report.classAvg != null ? pf(m.report.classAvg) : '—',
+        d: m.report.classAvg == null ? '未填写班均' : (m.score >= m.report.classAvg ? '高于班均 ' + pf(m.score - m.report.classAvg) + ' 分' : '低于班均 ' + pf(m.report.classAvg - m.score) + ' 分'), hi: 1 },
       { k: '班级排名', v: rankTxt, d: m.report.classSize ? '全班 ' + m.report.classSize + ' 人' : '未填写人数' },
       { k: '满分模块', v: s.perfect + '<small> 个</small>', d: perfectTxt }
     ].map(function (c) {
@@ -594,13 +594,13 @@
         : '全对';
       return '<tr><td style="font-weight:700">' + t + '</td><td class="c num">' + list.length + '</td>' +
         '<td class="c num">' + pf(f) + '</td><td class="c num" style="font-weight:700">' + pf(g) + '</td>' +
-        '<td class="c num">' + pf(pct(g, f)) + '%</td>' +
-        '<td class="c num" style="color:var(--ink-3)">' + (averageComplete ? pf(pct(av, f)) + '%' : '—') + '</td><td>' + read + '</td></tr>';
+        '<td class="c num">' + rateText(pct(g, f)) + '%</td>' +
+        '<td class="c num" style="color:var(--ink-3)">' + (averageComplete ? rateText(pct(av, f)) + '%' : '—') + '</td><td>' + read + '</td></tr>';
     }).join('') +
       '<tr class="total"><td>合计</td><td class="c">' + m.qs.length + '</td><td class="c">' + pf(m.totalFull) + '</td>' +
-      '<td class="c">' + pf(m.score) + '</td><td class="c">' + pf(m.rate) + '%</td>' +
-      '<td class="c">' + (m.avgRate != null ? pf(m.avgRate) + '%' : '—') + '</td>' +
-      '<td>' + (m.report.classAvg != null ? (m.score >= m.report.classAvg ? '高于班均 ' + one(m.score - m.report.classAvg) + ' 分' : '低于班均 ' + one(m.report.classAvg - m.score) + ' 分') : '—') + '</td></tr>';
+      '<td class="c">' + pf(m.score) + '</td><td class="c">' + rateText(m.rate) + '%</td>' +
+      '<td class="c">' + (m.avgRate != null ? rateText(m.avgRate) + '%' : '—') + '</td>' +
+      '<td>' + (m.report.classAvg != null ? (m.score >= m.report.classAvg ? '高于班均 ' + pf(m.score - m.report.classAvg) + ' 分' : '低于班均 ' + pf(m.report.classAvg - m.score) + ' 分') : '—') + '</td></tr>';
 
     var qRows = m.qs.map(function (q) {
       var nat = natOf(q);
@@ -610,8 +610,8 @@
         '<td>' + esc(q.know) + '</td>' +
         '<td class="c">' + esc(q.level) + '</td>' +
         '<td class="c num' + (q.got === 0 ? ' zero' : '') + '">' + pf(q.got) + '/' + pf(q.full) + '</td>' +
-        '<td class="c num" style="color:var(--ink-3)">' + (q.avg != null ? one(q.avg) : '—') + '</td>' +
-        '<td class="c num">' + pf(pct(q.got, q.full)) + '%</td>' +
+        '<td class="c num" style="color:var(--ink-3)">' + (q.avg != null ? pf(q.avg) : '—') + '</td>' +
+        '<td class="c num">' + rateText(pct(q.got, q.full)) + '%</td>' +
         '<td><span class="nat ' + NAT_CLS[nat] + '">' + NAT_TXT[nat] + '</span></td></tr>';
     }).join('');
 
@@ -642,7 +642,7 @@
       '<span>年级 <b>' + esc(meta.grade || '—') + '</b></span>' +
       '<span>考试 <b>' + esc(meta.exam) + '</b></span>' +
       '<span>得分 <b class="s">' + pf(m.score) + '</b></span>' +
-      '<span>班均 <b>' + (m.report.classAvg != null ? one(m.report.classAvg) : '—') + '</b></span>' +
+      '<span>班均 <b>' + (m.report.classAvg != null ? pf(m.report.classAvg) : '—') + '</b></span>' +
       '<span>排名 <b>' + rankTxt + '</b></span>' +
       '</div></header>' +
 

@@ -184,6 +184,22 @@ def paper_pages(folder):
         counts[role] = n
     return counts
 
+def scan_revision(folder):
+    # Pages are published by atomic rename, never edited in place. Use only
+    # their file identities here (not auto.json, locks or the retry cache).
+    # Hashing every image on each poll would reread up to 180 large files.
+    digest = hashlib.sha256()
+    for path in sorted(folder.glob("*-*.*")):
+        if not re.fullmatch(r"(original|student|answer)-[0-9]+[.](jpg|png|pdf)", path.name):
+            continue
+        try:
+            stat = path.stat()
+        except FileNotFoundError:
+            continue
+        digest.update(f"{path.name}:{stat.st_ino}:{stat.st_mtime_ns}:{stat.st_size};".encode())
+    return digest.hexdigest()
+
+
 def paper_owned(actor, pid, conn):
     return conn.execute("SELECT * FROM paper WHERE id=? AND staff=?", (pid, actor["id"])).fetchone()
 
@@ -219,6 +235,14 @@ def unified_mark(env, pid, method, reply):
                     or (response.status == 202 and state != "running")
                     or (state == "done" and not isinstance(data.get("items"), list))):
                 raise ValueError()
+            # The unified scheduler keys jobs by the scan, not the marking
+            # rules. A pre-upgrade result is evidence for manual review only.
+            if state == "done" and data.get("version") != paper_model.VERSION:
+                if not all(isinstance(item, dict) for item in data["items"]):
+                    raise ValueError()
+                for item in data["items"]:
+                    item["needsReview"] = True
+                raw = json.dumps(data, ensure_ascii=False)
             status = 202 if state == "running" else 200
         else:
             status = response.status
@@ -233,6 +257,11 @@ def paper_api(env, action, actor, method, head, reply):
     query = parse_qs(env.get("QUERY_STRING", "")[:2048])
     def one(name, default=""):
         return str((query.get(name) or [default])[0])[:120]
+    def stale_scan(folder):
+        # Earlier clients do not send a revision. The current wizard binds each
+        # review to the exact set of scans it opened, including manual grades.
+        return "scanRevision" in query and one("scanRevision") != scan_revision(folder)
+
     if action in ("start", "page", "save", "delete", "share", "unshare", "report", "recognize") and method != "POST":
         return reply(405)
     if action in ("list", "get", "file") and method not in ("GET", "HEAD"):
@@ -252,6 +281,8 @@ def paper_api(env, action, actor, method, head, reply):
         folder = paper_dir(actor, pid)
         try:
             if action == "auto":
+                if stale_scan(folder):
+                    return reply(409, "卷面已变化，请刷新并重新核对。")
                 if os.environ.get("DIAG_UNIFIED_MARKING") == "1":
                     return unified_mark(env, pid, method, reply)
                 state = (paper_model.start(folder, model_read(), model_endpoint) if method == "POST"
@@ -328,15 +359,30 @@ def paper_api(env, action, actor, method, head, reply):
                 data = env["wsgi.input"].read(size)
                 if len(data) != size:
                     return reply(400, "上传未完成，请重试")
+                with closing(database()) as conn:
+                    row = paper_owned(actor, pid, conn)
+                if not row:
+                    return reply(404)
+                if stale_scan(folder):
+                    return reply(409, "卷面已变化，请刷新并重新核对。")
+                target = folder / f"{role}-{page}.{ext}"
+                if target.is_file() and target.read_bytes() == data:
+                    return reply(200, json.dumps(dict(paper_pages(folder), scanRevision=scan_revision(folder))), "application/json")
+                if row["status"] == "done":
+                    return reply(409, "试卷已保存，请新建诊断再上传不同的卷面。")
                 temporary = folder / f"{role}-{page}.{ext}.incoming"
                 temporary.write_bytes(data)
-                temporary.replace(folder / f"{role}-{page}.{ext}")
+                # Invalidate before publishing the new bytes; the retry caches
+                # are keyed by their input contents and can safely stay.
+                (folder / "auto.json").unlink(missing_ok=True)
+                temporary.replace(target)
                 for stale in folder.glob(f"{role}-{page}.*"):
                     if stale.suffix != "." + ext:
                         stale.unlink(missing_ok=True)
                 counts = paper_pages(folder)
                 with closing(database()) as conn, conn:
                     conn.execute("UPDATE paper SET pages=?, updated_at=? WHERE id=?", (json.dumps(counts), datetime.now(TZ).isoformat(timespec="seconds"), pid))
+                counts["scanRevision"] = scan_revision(folder)
             return reply(200, json.dumps(counts), "application/json")
         except paper_model.ModelError as error:
             return reply(error.status, str(error))
@@ -353,53 +399,66 @@ def paper_api(env, action, actor, method, head, reply):
         if not isinstance(body, dict) or body.keys() - {"verdicts", "note"}:
             return reply(400)
         raw = body.get("verdicts")
-        if not isinstance(raw, list) or len(raw) > 200:
+        if not isinstance(raw, list) or not 1 <= len(raw) <= 200:
             return reply(400)
-        verdicts, earned, total = [], 0.0, 0.0
+        verdicts, earned_cents, total_cents = [], 0, 0
         seen = set()
         for item in raw:
             if not isinstance(item, dict):
                 return reply(400)
             n = paper_text(item.get("n"), 12)
             verdict = item.get("verdict")
-            if not n or n in seen or verdict not in VERDICTS or item.get("needsReview") is True:
+            if not n or n in seen or verdict not in VERDICTS or item.get("needsReview", False) is not False:
                 return reply(400)
             seen.add(n)
-            full = item.get("full")
-            if full is not None and (not paper_model.finite(full) or not 0 < full <= 200):
-                return reply(400, "满分必须是 0 到 200 之间的有效分值")
-            if full is None:
-                points = item.get("points")
-                full = float(points) if paper_model.finite(points) and 0 < points <= 100 else 1.0
-            full = float(full)
-            got = item.get("got")
-            if got is not None and (not paper_model.finite(got) or got < 0 or got > full):
-                return reply(400, "得分必须在 0 到本题满分之间")
-            if got is None:
-                got = full if verdict == "right" else full / 2 if verdict == "half" else 0.0
-            got = float(got)
+            # Missing legacy fields are distinct from an explicit null (unknown).
+            full = item.get("full", item.get("points", 1))
+            if not paper_model.valid_points(full) or full <= 0:
+                return reply(400, "满分须大于 0 且不超过 200，最多保留两位小数")
+            cents = round(full * 100)
+            defaults = {"right": full, "wrong": 0, "half": ((cents + 1) // 2) / 100}
+            got = item.get("got", defaults[verdict])
+            if not paper_model.valid_points(got) or got > full:
+                return reply(400, "得分须在 0 到本题满分之间，最多保留两位小数")
+            if verdict != paper_model.score_verdict(full, got):
+                return reply(400, "得分与判定不一致，请核对")
             avg = item.get("avg")
-            avg = round(float(avg), 2) if paper_model.finite(avg) and 0 <= avg <= full else None
+            if avg is not None and (not paper_model.valid_points(avg) or avg > full):
+                return reply(400, "班均分须在 0 到本题满分之间，最多保留两位小数")
             kind = paper_text(item.get("type"), 8)
             level = paper_text(item.get("level"), 4)
             verdicts.append(dict(
                 n=n, topicId=paper_text(item.get("topicId"), 40), topic=paper_text(item.get("topic"), 60),
                 verdict=verdict, reason=paper_text(item.get("reason"), 80),
                 type=kind if kind in ("选择", "填空", "解答") else "", level=level if level in ("易", "中", "难") else "",
-                mod=paper_text(item.get("mod"), 40), full=round(full, 2), got=round(got, 2), avg=avg,
-                points=round(full, 2), note=paper_text(item.get("note"), 600),
+                mod=paper_text(item.get("mod"), 40), full=full, got=got, avg=avg,
+                points=full, note=paper_text(item.get("note"), 600),
                 prompt=paper_text(item.get("prompt"), 3000),
                 studentAnswer=paper_text(item.get("studentAnswer"), 1500),
                 expectedAnswer=paper_text(item.get("expectedAnswer"), 1500),
                 blank=item.get("blank") if type(item.get("blank")) is bool else None))
-            total += full
-            earned += got
-        with closing(database()) as conn, conn:
+            total_cents += cents
+            earned_cents += round(got * 100)
+        with closing(database()) as conn:
             if not paper_owned(actor, pid, conn):
                 return reply(404)
-            conn.execute("""UPDATE paper SET verdicts=?, note=?, score=?, total=?, status='done', updated_at=?
-                            WHERE id=?""", (json.dumps(verdicts, ensure_ascii=False), paper_text(body.get("note"), 400),
-                                            round(earned, 2), round(total, 2), datetime.now(TZ).isoformat(timespec="seconds"), pid))
+            try:
+                folder = paper_dir(actor, pid)
+                with paper_model.edit_lock(folder):
+                    if stale_scan(folder):
+                        return reply(409, "卷面已变化，请刷新并重新核对。")
+                    # Commit the final status before releasing the upload lock.
+                    with conn:
+                        updated = conn.execute(
+                            """UPDATE paper SET verdicts=?, note=?, score=?, total=?, status='done', updated_at=?
+                               WHERE id=? AND staff=?""",
+                            (json.dumps(verdicts, ensure_ascii=False), paper_text(body.get("note"), 400),
+                             earned_cents / 100, total_cents / 100, datetime.now(TZ).isoformat(timespec="seconds"),
+                             pid, actor["id"]))
+                        if not updated.rowcount:
+                            return reply(404)
+            except paper_model.ModelError as error:
+                return reply(error.status, str(error))
         return reply(200, "{}", "application/json")
 
     if action == "report":
@@ -477,6 +536,8 @@ def paper_api(env, action, actor, method, head, reply):
         data = dict(row)
         data["verdicts"] = json.loads(data["verdicts"] or "[]")
         data["pages"] = json.loads(data["pages"] or "{}")
+        if data["status"] == "draft":
+            data["scanRevision"] = scan_revision(paper_dir(actor, data["id"]))
         data["report"] = json.loads(data["report"] or "null")
         return reply(200, json.dumps(data, ensure_ascii=False), "application/json")
 

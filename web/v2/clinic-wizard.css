@@ -133,6 +133,12 @@
   .campus-app .pick[data-subject=biology] .subject-icon,.campus-app .pick[data-subject=science] .subject-icon {color:#6a452a}
   .campus-app .pick[data-subject=chemistry] .subject-icon,.campus-app .pick[data-subject=morality] .subject-icon {color:#8b6e59}
 }
+@media screen {
+  /* Keep the annotation controls in their own row, inside the opaque footer. */
+  .campus-app:has(#anoDock) .actionbar {padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  .campus-app:has(#anoDock) .shell:has(.actionbar) {padding-bottom:calc(180px + env(safe-area-inset-bottom))}
+  .campus-app:has(.actionbar) :is(#anoDock,#anoMini) {bottom:calc(8px + env(safe-area-inset-bottom))}
+}
 @media screen and (max-width:760px) {
   .campus-app .shell:has(#view>.grid) .clinic-case {grid-template-columns:1fr}
   .clinic-case .case-copy {padding:16px}

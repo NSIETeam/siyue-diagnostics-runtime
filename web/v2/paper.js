@@ -14,6 +14,7 @@
     studentId: '',
     studentName: '',
     sessionId: '',
+    scanRevision: '',
     pages: { original: [], student: [], answer: [] },
     view: 'original',
     page: 1,
@@ -188,7 +189,10 @@
 
   function collectFiles(role, files) {
     var list = Array.prototype.slice.call(files);
-    if (!list.length) return Promise.resolve(state.pages[role]);
+    // A change to an empty FileList is a clear, never consent to reuse the old scan.
+    state.pages[role] = [];
+    updateDrop(role, 0, false);
+    if (!list.length) return Promise.resolve([]);
     state.uploads += 1;
     $('#go-review').disabled = true;
     var chain = Promise.resolve();
@@ -208,6 +212,9 @@
       state.pages[role] = out;
       updateDrop(role, out.length, true);
       return out;
+    }).catch(function (error) {
+      updateDrop(role, 0, false);
+      throw error;
     }).finally(function () {
       state.uploads -= 1;
       $('#go-review').disabled = state.uploads > 0;
@@ -254,20 +261,25 @@
     return d + ' 试卷';
   }
 
-  function uploadPages(statusNode) {
+  function revisionQuery(revision) {
+    return revision ? '&scanRevision=' + encodeURIComponent(revision) : '';
+  }
+
+  function uploadPages(statusNode, id) {
     var order = ['original', 'student', 'answer'];
     var total = order.reduce(function (n, r) { return n + state.pages[r].length; }, 0);
     var done = 0;
     var chain = Promise.resolve();
     order.forEach(function (role) {
       state.pages[role].forEach(function (blob, index) {
-        chain = chain.then(function () {
-          return api('page?id=' + state.sessionId + '&role=' + role + '&page=' + (index + 1) + '&ext=jpg', {
+        chain = chain.then(function (revision) {
+          return api('page?id=' + encodeURIComponent(id) + '&role=' + role + '&page=' + (index + 1) + '&ext=jpg' + revisionQuery(revision), {
             method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'image/jpeg' }, body: blob
           });
-        }).then(function () {
+        }).then(function (data) {
           done += 1;
           setStatus(statusNode, '正在上传 ' + done + ' / ' + total + ' 页…');
+          return data.scanRevision;
         });
       });
     });
@@ -285,11 +297,18 @@
 
     var btn = $('#go-review');
     btn.disabled = true;
+    var inputs = document.querySelectorAll('.drop input');
+    inputs.forEach(function (input) { input.disabled = true; });
     setStatus($('#status'), '正在创建本次诊断…');
+    var request = ++recordRequestGeneration;
     startSession().then(function (data) {
+      if (request !== recordRequestGeneration) return;
       state.sessionId = data.id;
-      return uploadPages($('#status'));
-    }).then(function () {
+      state.items = [];
+      return uploadPages($('#status'), data.id);
+    }).then(function (revision) {
+      if (request !== recordRequestGeneration) return;
+      state.scanRevision = revision;
       setStatus($('#status'), '三份已上传，开始核对。');
       $('#pane-compose').hidden = true;
       $('#pane-review').hidden = false;
@@ -300,7 +319,10 @@
       loadHistory();
     }).catch(function (err) {
       setStatus($('#status'), err.message || '上传失败', true);
-    }).then(function () { btn.disabled = false; });
+    }).finally(function () {
+      btn.disabled = false;
+      inputs.forEach(function (input) { input.disabled = false; });
+    });
   }
 
   function drawPage() {
@@ -339,9 +361,14 @@
 
   /* 判定/满分变化时把得分顺手填对，老师仍可手改 */
   function syncGot(item) {
-    if (!Number.isFinite(item.full) || item.full <= 0 || item.verdict === 'unknown') { item.got = null; return; }
+    if (item.autoGot === false) {
+      item.verdict = scoreVerdict(item);
+      return;
+    }
+    if (!validPoints(item.full) || item.full <= 0 || item.verdict === 'unknown') { item.got = null; return; }
     item.got = item.verdict === 'right' ? item.full
-      : item.verdict === 'half' ? Math.round(item.full / 2 * 10) / 10 : 0;
+      : item.verdict === 'half' ? Math.ceil(Math.round(item.full * 100) / 2) / 100 : 0;
+    if (item.verdict === 'half' && item.got === item.full) item.got = null;
   }
 
   function drawItems() {
@@ -374,17 +401,24 @@
       var fullWrap = el('label', 'i-num');
       fullWrap.appendChild(el('span', null, '满分'));
       var full = el('input');
-      full.type = 'number'; full.min = '0'; full.step = '0.5';
+      full.type = 'number'; full.min = '0.01'; full.max = '200'; full.step = '0.01';
       full.value = item.full == null ? '' : item.full;
       full.addEventListener('input', function () {
         var v = parseFloat(full.value);
         item.full = Number.isFinite(v) && v > 0 && v <= 200 ? v : null;
-        if (item.autoGot !== false) { syncGot(item); got.value = item.got; }
+        syncGot(item);
+        got.value = item.got == null ? '' : item.got;
+        highlightVerdict();
       });
       fullWrap.appendChild(full);
       head.appendChild(fullWrap);
 
       var verdict = el('div', 'verdict');
+      function highlightVerdict() {
+        Array.prototype.forEach.call(verdict.children, function (c) {
+          c.classList.toggle('is-on', c.dataset.v === item.verdict);
+        });
+      }
       [['right', '对'], ['half', '半对'], ['wrong', '错']].forEach(function (pair) {
         var b = el('button', null, pair[1]);
         b.type = 'button';
@@ -404,16 +438,14 @@
       var gotWrap = el('label', 'i-num');
       gotWrap.appendChild(el('span', null, '得分'));
       var got = el('input');
-      got.type = 'number'; got.min = '0'; got.step = '0.5';
+      got.type = 'number'; got.min = '0'; got.step = '0.01';
       got.value = item.got == null ? '' : item.got;
       got.addEventListener('input', function () {
         var v = parseFloat(got.value);
         item.got = Number.isFinite(v) && v >= 0 ? v : null;
         item.autoGot = false;
-        item.verdict = !validScore(item) ? 'unknown' : item.got >= item.full ? 'right' : item.got <= 0 ? 'wrong' : 'half';
-        Array.prototype.forEach.call(verdict.children, function (c) {
-          c.classList.toggle('is-on', c.dataset.v === item.verdict);
-        });
+        syncGot(item);
+        highlightVerdict();
       });
       gotWrap.appendChild(got);
       head.appendChild(gotWrap);
@@ -482,7 +514,7 @@
       var avgWrap = el('label', 'i-num');
       avgWrap.appendChild(el('span', null, '班均'));
       var avg = el('input');
-      avg.type = 'number'; avg.min = '0'; avg.step = '0.5';
+      avg.type = 'number'; avg.min = '0'; avg.step = '0.01';
       avg.placeholder = '可留空';
       avg.value = item.avg == null ? '' : item.avg;
       avg.addEventListener('input', function () {
@@ -504,8 +536,8 @@
           var confirm = el('button', 'btn btn-ghost', '已核对分值与判定');
           confirm.type = 'button';
           confirm.addEventListener('click', function () {
-            if (!validScore(item) || item.verdict === 'unknown') {
-              setStatus($('#save-status'), '请先补全第 ' + item.n + ' 题的满分和得分，再确认核对。', true);
+            if (!validScore(item)) {
+              setStatus($('#save-status'), '请先补全第 ' + item.n + ' 题的分值并核对判定，分数最多两位小数。', true);
               return;
             }
             item.needsReview = false;
@@ -558,21 +590,30 @@
   }
 
   /* ---------- 保存与报告 ---------- */
+  function validPoints(value) {
+    return Number.isFinite(value) && value >= 0 && value <= 200 && Math.round(value * 100) / 100 === value;
+  }
+
+  function scoreVerdict(item) {
+    if (!validPoints(item.full) || !item.full || !validPoints(item.got) || item.got > item.full) return 'unknown';
+    return item.got === item.full ? 'right' : item.got === 0 ? 'wrong' : 'half';
+  }
+
   function validScore(item) {
-    return Number.isFinite(item.full) && item.full > 0 && item.full <= 200
-      && Number.isFinite(item.got) && item.got >= 0 && item.got <= item.full;
+    return item.verdict !== 'unknown' && item.verdict === scoreVerdict(item)
+      && (item.avg == null || (validPoints(item.avg) && item.avg <= item.full));
   }
 
   function save() {
     if (!state.items.length) { setStatus($('#save-status'), '至少录一题再保存。', true); return; }
-    var pending = state.items.find(function (item) { return item.needsReview || !validScore(item) || item.verdict === 'unknown'; });
-    if (pending) { setStatus($('#save-status'), '第 ' + pending.n + ' 题还需核对分值和判定。', true); return; }
+    var pending = state.items.find(function (item) { return item.needsReview || !validScore(item); });
+    if (pending) { setStatus($('#save-status'), '第 ' + pending.n + ' 题还需核对分值和判定，分数最多两位小数。', true); return; }
     var btn = $('#save');
     var savedId = state.sessionId;
     var saveRequest = recordRequestGeneration;
     btn.disabled = true;
     setStatus($('#save-status'), '正在保存…');
-    api('save?id=' + encodeURIComponent(savedId), {
+    api('save?id=' + encodeURIComponent(savedId) + revisionQuery(state.scanRevision), {
       method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         verdicts: state.items.filter(function (i) { return i.n; }).map(function (i) {
@@ -630,7 +671,11 @@
     }
     var body = $('#report-body');
     body.innerHTML = '';
-    var verdicts = record.verdicts || [];
+    var verdicts = (record.verdicts || []).map(function (item) {
+      // Display historical scores consistently without rewriting saved grades.
+      var verdict = scoreVerdict(item);
+      return verdict === 'unknown' ? item : Object.assign({}, item, {verdict: verdict});
+    });
     var score = record.score || 0;
     var total = record.total || verdicts.length;
     var rate = pct(score, total);
@@ -851,7 +896,9 @@
     if (data.status === 'done') {
       (data.items || []).forEach(function (item) {
         if (!state.items.some(function (existing) { return existing.n === item.n; })) {
-          state.items.push(Object.assign(blankItem(item.n), item));
+          var row = Object.assign(blankItem(item.n), {full: null, got: null, verdict: 'unknown', autoGot: false}, item);
+          row.needsReview = item.needsReview !== false || !validScore(row);
+          state.items.push(row);
         }
       });
       drawItems();
@@ -864,9 +911,10 @@
 
   function pollAuto(id) {
     if (id !== state.sessionId) return;
-    return api('auto?id=' + encodeURIComponent(id), { credentials: 'same-origin' })
+    return api('auto?id=' + encodeURIComponent(id) + revisionQuery(state.scanRevision), { credentials: 'same-origin' })
       .then(function (data) { if (id === state.sessionId) showAutoState(data); })
       .catch(function (error) {
+        if (id !== state.sessionId) return;
         setAutoBusy(false);
         setStatus($('#judge-hint'), error.message + ' 点击自动判题可继续查看进度。', true);
       });
@@ -876,6 +924,7 @@
     clearAssessmentImport();
     clearTimeout(state.autoTimer);
     state.sessionId = record.id;
+    state.scanRevision = record.scanRevision;
     state.studentId = record.student;
     state.studentName = record.student_name;
     state.items = record.verdicts || [];
@@ -914,13 +963,15 @@
       input.addEventListener('change', function () {
         var role = input.closest('.drop').dataset.role;
         setStatus($('#status'), '正在处理 ' + role + ' 的文件…');
+        input.disabled = true;
         collectFiles(role, input.files).then(function () {
           setStatus($('#status'), '');
           if (state.pages.original.length && state.pages.student.length && state.pages.answer.length) setStep(3);
           else setStep(2);
         }).catch(function (err) {
+          input.value = '';
           setStatus($('#status'), err.message || '文件处理失败', true);
-        });
+        }).finally(function () { input.disabled = false; });
       });
     });
     $('#go-review').addEventListener('click', enterReview);
@@ -959,16 +1010,16 @@
     if (defType) defType.addEventListener('change', function () { state.defType = defType.value; });
     if (defFull) defFull.addEventListener('input', function () {
       var v = parseFloat(defFull.value);
-      if (isFinite(v) && v > 0) state.defFull = v;
+      if (validPoints(v) && v > 0) state.defFull = v;
     });
     var applyAll = $('#apply-all');
     if (applyAll) applyAll.addEventListener('click', function () {
       var v = parseFloat(defFull ? defFull.value : '');
-      if (!isFinite(v) || v <= 0) { win.alert('先填一个满分数值。'); return; }
+      if (!validPoints(v) || v <= 0) { win.alert('满分须大于 0 且不超过 200，最多两位小数。'); return; }
       state.defFull = v;
       state.items.forEach(function (item) {
         item.full = v;
-        if (item.autoGot !== false) syncGot(item);
+        syncGot(item);
         item.type = item.type || state.defType;
       });
       drawItems();
@@ -980,7 +1031,7 @@
       setAutoBusy(true);
       setStatus($('#judge-hint'), '正在请求自动判题…');
       var requestedPaper = state.sessionId;
-      api('auto?id=' + encodeURIComponent(requestedPaper), { method: 'POST', credentials: 'same-origin' })
+      api('auto?id=' + encodeURIComponent(requestedPaper) + revisionQuery(state.scanRevision), { method: 'POST', credentials: 'same-origin' })
         .then(function (data) { if (requestedPaper === state.sessionId) showAutoState(data); })
         .catch(function (error) {
           if (requestedPaper !== state.sessionId) return;

@@ -15,7 +15,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 
-VERSION = "paper-marking-v1"
+VERSION = "paper-marking-v2"
 ROLES = ("original", "student", "answer")
 ROLE_NAMES = {"original": "原卷", "student": "学生作答", "answer": "标准答案"}
 SLOTS = threading.BoundedSemaphore(2)
@@ -47,11 +47,19 @@ class ModelError(Exception):
 
 
 def finite(value):
-    return type(value) in (int, float) and math.isfinite(value)
+    return type(value) is int or (type(value) is float and math.isfinite(value))
+
+
+def valid_points(value):
+    return finite(value) and 0 <= value <= 200 and round(value, 2) == value
+
+
+def score_verdict(full, got):
+    return "right" if got == full else "wrong" if got == 0 else "half"
 
 
 def text(value, limit):
-    return re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", " ", str(value or "")).strip()[:limit]
+    return re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", " ", str(value if value is not None else "")).strip()[:limit]
 
 
 def load_json(path, default=None):
@@ -138,7 +146,7 @@ class Client:
         found = response.get("pages")
         wanted = {page for page, _ in pages}
         if (not isinstance(found, list) or len(found) != len(wanted)
-                or any(not isinstance(row, dict) for row in found)
+                or any(not isinstance(row, dict) or type(row.get("page")) is not int for row in found)
                 or {row.get("page") for row in found} != wanted):
             raise ModelError("模型未完整返回上传的页面，请重试。")
         normalized = []
@@ -156,12 +164,18 @@ class Client:
                 seen.add(number)
                 score = item.get("full")
                 confidence = item.get("confidence")
+                # A numeric zero is an answer. Containers and booleans are not.
+                value = item.get("answer")
+                readable = isinstance(value, str) or finite(value)
+                explicit_blank = value is None and item.get("blank") is True
+                ambiguous = (role != "original" and (type(item.get("blank")) is not bool
+                                                     or not (readable or explicit_blank)))
                 normalized.append({"n": number, "prompt": text(item.get("prompt"), 6000),
-                                   "answer": text(item.get("answer"), 6000),
+                                   "answer": text(value, 6000) if readable else "",
                                    "full": score if finite(score) and 0 < score <= 200 else None,
                                    "type": item.get("type") if item.get("type") in ("选择", "填空", "解答") else "其他",
                                    "topic": text(item.get("topic"), 60), "blank": item.get("blank") is True,
-                                   "uncertain": item.get("uncertain") is not False,
+                                   "uncertain": ambiguous or item.get("uncertain") is not False,
                                    "confidence": confidence if finite(confidence) and 0 <= confidence <= 1 else 0,
                                    "page": row["page"]})
         return normalized
@@ -207,14 +221,17 @@ def normalize_mark(original, student, answer, mark):
     got = mark.get("got")
     verdict = mark.get("verdict")
     confidence = mark.get("confidence")
-    complete = student and answer and bool(answer["answer"]) and not any(
-        part["uncertain"] or part["confidence"] < .9 for part in (original, student, answer))
-    valid_score = finite(full) and finite(got) and 0 <= got <= full
+    response = student["answer"].strip() if student else ""
+    consistent = student and ((not response and got == 0) if student["blank"] else bool(response))
+    complete = (consistent and answer and original["prompt"].strip() and answer["answer"].strip()
+                and not answer["blank"]
+                and all(not part["uncertain"] and finite(part["confidence"]) and .9 <= part["confidence"] <= 1
+                        for part in (original, student, answer)))
+    valid_score = valid_points(full) and full > 0 and valid_points(got) and got <= full
     review = (not complete or not valid_score or mark.get("needsReview") is not False
-              or not finite(confidence) or confidence < .9 or verdict not in ("right", "half", "wrong"))
+              or not finite(confidence) or not .9 <= confidence <= 1 or verdict not in ("right", "half", "wrong"))
     if valid_score and verdict in ("right", "half", "wrong"):
-        expected = "right" if got == full else "wrong" if got == 0 else "half"
-        review |= verdict != expected
+        review |= verdict != score_verdict(full, got)
     else:
         got, verdict = None, "unknown"
     if not full:
@@ -273,8 +290,19 @@ def edit_lock(folder):
             fcntl.flock(lock, fcntl.LOCK_UN)
 
 
+def cached_state(folder):
+    state = load_json(folder / "auto.json")
+    # Old results may predate both page invalidation and evidence checks. A GET
+    # on a resumed draft must not rehydrate them, even before the next POST.
+    if not isinstance(state, dict) or state.get("status") not in ("running", "done", "failed", "interrupted"):
+        return {"status": "idle"}
+    if state["status"] == "done" and (state.get("version") != VERSION or not isinstance(state.get("items"), list)):
+        return {"status": "idle"}
+    return state
+
+
 def status(folder):
-    state = load_json(folder / "auto.json", {"status": "idle"})
+    state = cached_state(folder)
     if state.get("status") == "running":
         try:
             with edit_lock(folder):
@@ -287,8 +315,8 @@ def status(folder):
 def run_job(folder, client, files, state, lock):
     started = time.monotonic()
     cache_dir = folder / "auto-cache" / client.signature
-    cache_dir.mkdir(parents=True, exist_ok=True)
     try:
+        cache_dir.mkdir(parents=True, exist_ok=True)
         extracted = {}
         for role, pages in files:
             rows = []
@@ -333,7 +361,7 @@ def run_job(folder, client, files, state, lock):
                                         extracted["answer"].get(row["n"]), by_number[row["n"]]) for row in batch)
             state["message"] = "已核对 " + str(len(items)) + " / " + str(len(originals)) + " 题"
             write_json(folder / "auto.json", state)
-        state.update(status="done", items=items, message="自动判题完成，请核对。",
+        state.update(status="done", version=VERSION, items=items, message="自动判题完成，请核对。",
                      model=client.config["model"], calls=client.calls,
                      milliseconds=round((time.monotonic() - started) * 1000))
     except ModelError as error:
@@ -356,14 +384,14 @@ def start(folder, config, validate_endpoint):
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError:
         lock.close()
-        return load_json(folder / "auto.json", {"status": "running"})
+        return {"status": "running"}
     try:
         files = files_for(folder)
         signature = fingerprint(files, client)
     except Exception:
         lock.close()
         raise
-    previous = load_json(folder / "auto.json", {})
+    previous = cached_state(folder)
     if previous.get("fingerprint") == signature and previous.get("status") == "done":
         lock.close()
         return previous
@@ -399,7 +427,7 @@ def run_sync(folder, config, validate_endpoint, expected_fingerprint=None):
         if expected_fingerprint is not None and expected_fingerprint != signature:
             return {"status": "failed", "fingerprint": signature, "code": 409,
                     "message": "试卷或模型配置已变化，请重新确认任务。"}
-        previous = load_json(folder / "auto.json", {})
+        previous = cached_state(folder)
         if previous.get("fingerprint") == signature and previous.get("status") == "done":
             return previous
         if not SLOTS.acquire(blocking=False):
