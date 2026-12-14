@@ -494,9 +494,18 @@
   .rp-parent .sheet:last-child{break-after:auto}
 }
 
-/* --- 窄屏：表格列宽按内容重新分配，别把页面撑出横向滚动条 --- */
+/* 角色报告不沿用旧报告的 720px 最小表宽。屏幕版按内容分列，
+   保持窄屏间距不被站点通用表格主题覆盖，不改 A4 打印。 */
+@media screen{
+  .rp table{min-width:0}
+  #rpt-root .rp :is(th,td){overflow-wrap:anywhere;padding-inline:6px}
+}
 @media screen and (max-width:700px){
-  .rp table{table-layout:auto;width:100%;min-width:0}
-  .rp th,.rp td{padding-left:5px;padding-right:5px}
-  .rp th{white-space:normal}
+  #rpt-root .rp :is(th,td){padding:5px 3px;white-space:normal}
+  #rpt-root .rp th{width:auto!important;font-size:10px}
+  .rp td :is(.nat,.bdg){white-space:normal;padding-inline:3px}
+}
+@media screen and (max-width:480px){
+  .rp-teacher .wrap,.rp-parent .wrap{padding-inline:0}
+  .rp-teacher section,.rp-parent .sheet{padding-inline:8px}
 }

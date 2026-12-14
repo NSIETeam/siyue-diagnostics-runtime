@@ -215,6 +215,36 @@ class PaperScenarios:
         page.locator('[data-role-btn=parent]').click()
         expect(page.locator('.rp-parent')).to_contain_text('共 1 题 · 1 分')
 
+    def test_report_tables_fit_responsive_layout(self):
+        page = self.page
+        row = manual_item(page, self.fixtures)
+        row.locator('.item-head .i-num input').first.fill('4')
+        row.locator('[data-v=wrong]').click()
+        page.locator('#save').click()
+        page.locator('.report-cta a').click()
+        expect(page.locator('.rp-teacher')).to_be_visible()
+        # The public checkout lacks the campus theme. Model a late global table
+        # rule there, but exercise the actual theme in the full-site suite.
+        if self.serve is public_app:
+            page.add_style_tag(content='body :is(table th,table td,.generic td){padding:10px 12px}')
+        for role in ['teacher', 'parent']:
+            page.locator(f'[data-role-btn={role}]').click()
+            tables = page.locator(f'.rp-{role} table')
+            expect(tables.first).to_be_visible()
+            for width in [320, 360, 390, 414, 480, 700, 701, 768, 960, 961, 1024, 1366]:
+                page.set_viewport_size({'width': width, 'height': 844})
+                # A page-level overflow:hidden would only hide the last column.
+                overflow = tables.evaluate_all("""tables => Math.max(
+                    document.documentElement.scrollWidth - innerWidth,
+                    ...tables.map(t => {
+                        const box = t.parentElement;
+                        const style = getComputedStyle(box);
+                        const room = box.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+                        return Math.max(t.scrollWidth, t.getBoundingClientRect().width) - room;
+                    }))""")
+                self.assertLessEqual(overflow, 1, (self.engine, role, width, overflow))
+            page.set_viewport_size(self.viewport)
+
     def test_fractional_points_match_all_reports(self):
         page = self.page
         row = manual_item(page, self.fixtures)
